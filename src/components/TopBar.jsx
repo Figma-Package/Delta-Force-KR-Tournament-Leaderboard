@@ -9,6 +9,8 @@ export default function TopBar({
   query,
   onQueryChange,
   standings,
+  searchRef,
+  tierRef,
 }) {
   return (
     <div className="topbar">
@@ -29,6 +31,7 @@ export default function TopBar({
 
       <span className="select">
         <select
+          ref={tierRef}
           aria-label="티어 필터"
           value={tierFilter}
           onChange={(e) => onTierChange(e.target.value)}
@@ -59,6 +62,7 @@ export default function TopBar({
           ⌕
         </span>
         <input
+          ref={searchRef}
           type="search"
           placeholder="선수 이름 검색"
           aria-label="선수 이름 검색"

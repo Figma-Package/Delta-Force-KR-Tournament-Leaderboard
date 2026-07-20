@@ -1,6 +1,7 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import Leaderboard from './components/Leaderboard'
 import NextSeason from './components/NextSeason'
+import SiteHeader from './components/SiteHeader'
 import TopBar from './components/TopBar'
 import { useHashData } from './hooks/useHashData'
 import { buildStandings } from './lib/scoring'
@@ -10,6 +11,8 @@ export default function App() {
   const [seasonId, setSeasonId] = useState(null)
   const [tierFilter, setTierFilter] = useState('all')
   const [query, setQuery] = useState('')
+  const searchRef = useRef(null)
+  const tierRef = useRef(null)
 
   // 고른 시즌이 사라졌거나 아직 안 골랐으면 가장 최근 시즌을 봅니다.
   const season =
@@ -29,6 +32,11 @@ export default function App() {
 
   return (
     <div className="wrap">
+      <SiteHeader
+        onSearch={() => searchRef.current?.focus()}
+        onTier={() => tierRef.current?.focus()}
+      />
+
       <TopBar
         seasons={data.seasons}
         seasonId={season.id}
@@ -38,6 +46,8 @@ export default function App() {
         query={query}
         onQueryChange={setQuery}
         standings={standings}
+        searchRef={searchRef}
+        tierRef={tierRef}
       />
 
       {error && (

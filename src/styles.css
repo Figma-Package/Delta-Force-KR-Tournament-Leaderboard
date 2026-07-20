@@ -62,6 +62,68 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+/* ---------- 사이트 헤더 ---------- */
+
+.siteheader {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 0.875rem;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  text-decoration: none;
+  color: var(--ink);
+}
+.brand svg {
+  border-radius: 7px;
+  flex: none;
+}
+.brandname {
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--ink-2);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.brandname b {
+  color: var(--ink);
+  font-weight: 700;
+}
+.brand:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.mainnav {
+  display: flex;
+  gap: 0.25rem;
+}
+.mainnav button {
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--ink-2);
+  background: none;
+  border: 0;
+  padding: 0.4rem 0.75rem;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.mainnav button:hover {
+  color: var(--ink);
+  background: var(--panel-2);
+}
+.mainnav button:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 1px;
+}
+
 /* ---------- 상단 바 ---------- */
 
 .topbar {
