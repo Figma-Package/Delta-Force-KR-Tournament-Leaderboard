@@ -1,0 +1,803 @@
+<title>델타포스 디시 티어리그 · 승격/하락 성적표</title>
+<style>
+  :root {
+    --ground:      #E9E7DE;
+    --surface:     #F3F2EC;
+    --surface-2:   #DFDDD1;
+    --line:        #C6C3B4;
+    --line-soft:   #D6D3C6;
+    --ink:         #1B1D19;
+    --ink-2:       #55564D;
+    --ink-3:       #838376;
+    --accent:      #A9741A;
+    --accent-ink:  #FFFFFF;
+    --up:          #4F7A2E;
+    --up-bg:       #DFE9D2;
+    --down:        #A83E27;
+    --down-bg:     #F0DCD5;
+    --hold:        #6E6E62;
+    --hold-bg:     #E0DED2;
+
+    --sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+    --mono: ui-monospace, "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+
+    --gut: clamp(1rem, 3.5vw, 2.25rem);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground:    #101310;
+      --surface:   #171B17;
+      --surface-2: #1F241E;
+      --line:      #2E352C;
+      --line-soft: #262C24;
+      --ink:       #E7E7DC;
+      --ink-2:     #A5A79A;
+      --ink-3:     #74776B;
+      --accent:    #E4A93A;
+      --accent-ink:#14170F;
+      --up:        #8CBB60;
+      --up-bg:     #21301A;
+      --down:      #D4694C;
+      --down-bg:   #34201A;
+      --hold:      #8A8C7E;
+      --hold-bg:   #23281F;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --ground:    #101310;
+    --surface:   #171B17;
+    --surface-2: #1F241E;
+    --line:      #2E352C;
+    --line-soft: #262C24;
+    --ink:       #E7E7DC;
+    --ink-2:     #A5A79A;
+    --ink-3:     #74776B;
+    --accent:    #E4A93A;
+    --accent-ink:#14170F;
+    --up:        #8CBB60;
+    --up-bg:     #21301A;
+    --down:      #D4694C;
+    --down-bg:   #34201A;
+    --hold:      #8A8C7E;
+    --hold-bg:   #23281F;
+  }
+
+  :root[data-theme="light"] {
+    --ground:    #E9E7DE;
+    --surface:   #F3F2EC;
+    --surface-2: #DFDDD1;
+    --line:      #C6C3B4;
+    --line-soft: #D6D3C6;
+    --ink:       #1B1D19;
+    --ink-2:     #55564D;
+    --ink-3:     #838376;
+    --accent:    #A9741A;
+    --accent-ink:#FFFFFF;
+    --up:        #4F7A2E;
+    --up-bg:     #DFE9D2;
+    --down:      #A83E27;
+    --down-bg:   #F0DCD5;
+    --hold:      #6E6E62;
+    --hold-bg:   #E0DED2;
+  }
+
+  body {
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: var(--gut) var(--gut) 5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 3.5rem;
+  }
+
+  /* ---------- shared atoms ---------- */
+
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: .6875rem;
+    font-weight: 700;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  .sec-head {
+    display: flex;
+    align-items: baseline;
+    gap: .875rem;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: .625rem;
+    margin-bottom: 1.5rem;
+  }
+  .sec-head h2 {
+    font-family: var(--mono);
+    font-size: 1.0625rem;
+    font-weight: 700;
+    letter-spacing: -.01em;
+    text-wrap: balance;
+  }
+  .sec-head p {
+    font-size: .8125rem;
+    color: var(--ink-3);
+    margin-left: auto;
+  }
+
+  .num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: .3em;
+    font-family: var(--mono);
+    font-size: .6875rem;
+    font-weight: 700;
+    letter-spacing: .06em;
+    padding: .18em .5em;
+    border-radius: 2px;
+    white-space: nowrap;
+  }
+  .chip.up   { color: var(--up);   background: var(--up-bg); }
+  .chip.down { color: var(--down); background: var(--down-bg); }
+  .chip.hold { color: var(--hold); background: var(--hold-bg); }
+
+  /* ---------- masthead ---------- */
+
+  .masthead {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    padding-top: 1rem;
+  }
+  .masthead h1 {
+    font-family: var(--mono);
+    font-size: clamp(1.75rem, 5.5vw, 3rem);
+    font-weight: 700;
+    letter-spacing: -.035em;
+    line-height: 1.05;
+    text-wrap: balance;
+  }
+  .masthead h1 .dim { color: var(--ink-3); }
+  .rule {
+    height: 3px;
+    background: repeating-linear-gradient(90deg,
+      var(--accent) 0 22px, transparent 22px 30px);
+  }
+
+  .strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+  }
+  .strip > div {
+    background: var(--surface);
+    padding: .875rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: .25rem;
+  }
+  .strip .v {
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 1.375rem;
+    font-weight: 700;
+    letter-spacing: -.02em;
+  }
+  .strip .v small { font-size: .8125rem; color: var(--ink-3); font-weight: 400; }
+
+  .formula {
+    font-family: var(--mono);
+    font-size: .8125rem;
+    color: var(--ink-2);
+    background: var(--surface);
+    border-left: 3px solid var(--accent);
+    padding: .75rem 1rem;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+  .formula b { color: var(--ink); font-weight: 700; }
+
+  /* ---------- tier board ---------- */
+
+  .board {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 1.25rem;
+    align-items: start;
+  }
+
+  .tier {
+    border: 1px solid var(--line);
+    background: var(--surface);
+    display: flex;
+    flex-direction: column;
+  }
+  .tier > header {
+    display: flex;
+    align-items: baseline;
+    gap: .625rem;
+    padding: .875rem 1rem;
+    border-bottom: 1px solid var(--line);
+    background: var(--surface-2);
+  }
+  .tier > header .t-no {
+    font-family: var(--mono);
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -.04em;
+    color: var(--accent);
+    line-height: 1;
+  }
+  .tier > header .t-name { font-weight: 700; font-size: .9375rem; }
+  .tier > header .t-note {
+    margin-left: auto;
+    font-family: var(--mono);
+    font-size: .6875rem;
+    color: var(--ink-3);
+    letter-spacing: .04em;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 1.75rem minmax(0,1fr) auto;
+    align-items: center;
+    gap: .625rem;
+    padding: .625rem 1rem .625rem .8125rem;
+    border-bottom: 1px solid var(--line-soft);
+    border-left: 3px solid transparent;
+  }
+  .row:last-child { border-bottom: 0; }
+  .row.is-up   { border-left-color: var(--up); }
+  .row.is-down { border-left-color: var(--down); }
+
+  .row .pos {
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+    font-size: .8125rem;
+    color: var(--ink-3);
+  }
+  .row .who { min-width: 0; }
+  .row .nm {
+    font-weight: 600;
+    font-size: .9375rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .row .meta {
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+    font-size: .6875rem;
+    color: var(--ink-3);
+    letter-spacing: .02em;
+  }
+  .row .right {
+    display: flex;
+    align-items: center;
+    gap: .625rem;
+  }
+  .row .score {
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: -.02em;
+  }
+
+  /* ---------- next season ---------- */
+
+  .next {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+  }
+  .next section {
+    background: var(--surface);
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+  }
+  .next h3 {
+    font-family: var(--mono);
+    font-size: .8125rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    color: var(--accent);
+    text-transform: uppercase;
+  }
+  .next ul { list-style: none; display: flex; flex-direction: column; gap: .375rem; }
+  .next li {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    font-size: .875rem;
+    padding-bottom: .375rem;
+    border-bottom: 1px dotted var(--line-soft);
+  }
+  .next li:last-child { border-bottom: 0; }
+  .next li .nm { font-weight: 600; }
+  .next li .from { margin-left: auto; }
+
+  /* ---------- teams ---------- */
+
+  .tablewrap { overflow-x: auto; border: 1px solid var(--line); }
+  table { width: 100%; border-collapse: collapse; background: var(--surface); font-size: .875rem; }
+  thead th {
+    font-family: var(--mono);
+    font-size: .6875rem;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    text-align: left;
+    padding: .625rem .875rem;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+  }
+  tbody td {
+    padding: .625rem .875rem;
+    border-bottom: 1px solid var(--line-soft);
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+  tbody tr:last-child td { border-bottom: 0; }
+  td.rk { font-family: var(--mono); font-weight: 700; font-variant-numeric: tabular-nums; }
+  td.rk .medal { color: var(--accent); }
+  .roster { display: flex; flex-direction: column; gap: .25rem; }
+  .roster span { display: flex; gap: .5rem; align-items: baseline; }
+  .roster .tg {
+    font-family: var(--mono);
+    font-size: .625rem;
+    color: var(--ink-3);
+    border: 1px solid var(--line);
+    padding: 0 .25em;
+    border-radius: 2px;
+  }
+
+  /* ---------- editor ---------- */
+
+  .editor { display: flex; flex-direction: column; gap: .875rem; }
+  .editor label { font-size: .8125rem; color: var(--ink-2); }
+  textarea {
+    width: 100%;
+    min-height: 260px;
+    font-family: var(--mono);
+    font-size: .8125rem;
+    line-height: 1.6;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    padding: .875rem;
+    resize: vertical;
+    tab-size: 2;
+  }
+  textarea:focus-visible, button:focus-visible, input:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .btns { display: flex; gap: .625rem; flex-wrap: wrap; align-items: center; }
+  button {
+    font-family: var(--mono);
+    font-size: .8125rem;
+    font-weight: 700;
+    letter-spacing: .04em;
+    padding: .5rem .9375rem;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    cursor: pointer;
+    border-radius: 2px;
+  }
+  button:hover { border-color: var(--accent); color: var(--accent); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  button.primary:hover { filter: brightness(1.08); color: var(--accent-ink); }
+  .status { font-family: var(--mono); font-size: .75rem; color: var(--ink-3); }
+  .status.err { color: var(--down); }
+  .status.ok { color: var(--up); }
+
+  .urlout {
+    font-family: var(--mono);
+    font-size: .75rem;
+    color: var(--ink-2);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    padding: .75rem;
+    word-break: break-all;
+    max-height: 7rem;
+    overflow-y: auto;
+  }
+
+  footer {
+    font-family: var(--mono);
+    font-size: .75rem;
+    color: var(--ink-3);
+    border-top: 1px solid var(--line);
+    padding-top: 1rem;
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .fade { animation: fade .45s ease both; }
+  @keyframes fade { from { opacity: 0; transform: translateY(4px); } }
+  @media (prefers-reduced-motion: reduce) {
+    .fade { animation: none; }
+  }
+</style>
+
+<div class="wrap">
+
+  <header class="masthead">
+    <div class="eyebrow" id="seasonTag">DELTA FORCE · DCINSIDE</div>
+    <h1>티어 리그 승격·하락 <span class="dim">성적표</span></h1>
+    <div class="rule"></div>
+    <div class="strip" id="strip"></div>
+    <div class="formula">
+      종합 점수 &nbsp;=&nbsp; <b>(K/D × 10)</b> &nbsp;+&nbsp; <b>(8 − 팀 순위) × 2</b>
+      &nbsp;&nbsp;·&nbsp;&nbsp; 티어별 상위 <b id="fUp">2</b>명 승격 / 하위 <b id="fDown">2</b>명 하락
+    </div>
+  </header>
+
+  <section>
+    <div class="sec-head">
+      <span class="eyebrow">현재 시즌</span>
+      <h2>티어별 최종 순위</h2>
+      <p>왼쪽 색 띠가 다음 시즌 이동 방향</p>
+    </div>
+    <div class="board" id="board"></div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <span class="eyebrow">다음 시즌</span>
+      <h2>확정 로스터</h2>
+      <p>이동한 선수는 출신 티어 표기</p>
+    </div>
+    <div class="next" id="next"></div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <span class="eyebrow">원본 기록</span>
+      <h2>팀 성적</h2>
+      <p>대회 최종 순위 순</p>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr>
+            <th>순위</th><th>팀</th><th>로스터 (티어 · 킬/데스)</th>
+            <th style="text-align:right">팀 합계 킬</th><th style="text-align:right">팀 K/D</th>
+          </tr>
+        </thead>
+        <tbody id="teamBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="editor">
+    <div class="sec-head">
+      <span class="eyebrow">데이터</span>
+      <h2>URL에 기록 담기</h2>
+      <p>서버 없음 · 주소창이 곧 데이터베이스</p>
+    </div>
+    <label for="ta">아래 JSON을 고치고 <b>링크 만들기</b>를 누르면, 그 결과가 통째로 담긴 주소가 만들어집니다. 그 주소만 공유하면 상대도 같은 성적표를 봅니다.</label>
+    <textarea id="ta" spellcheck="false"></textarea>
+    <div class="btns">
+      <button class="primary" id="apply">링크 만들기</button>
+      <button id="copy">주소 복사</button>
+      <button id="reset">기본 데이터로</button>
+      <span class="status" id="status"></span>
+    </div>
+    <div class="urlout" id="urlout"></div>
+  </section>
+
+  <footer>
+    <span>DELTA FORCE · DCINSIDE TIER LEAGUE</span>
+    <span id="stamp"></span>
+  </footer>
+
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var DEFAULT = {
+    season: "시즌 1",
+    promote: 2,
+    tierNames: ["에이스", "코어", "루키"],
+    teams: [
+      { name: "G팀", rank: 1, players: [["믕봉믕", 11, 4], ["델델델델델", 12, 3], ["에이전트햄부기", 10, 2]] },
+      { name: "B팀", rank: 2, players: [["Mandel3Sak", 15, 5], ["진", 7, 5], ["ZBCat", 3, 5]] },
+      { name: "A팀", rank: 3, players: [["JÀPPY", 7, 5], ["이마시노미사키", 6, 5], ["박코드", 1, 6]] },
+      { name: "D팀", rank: 4, players: [["에펙할사람", 13, 4], ["Devbie", 3, 4], ["qp9", 4, 5]] },
+      { name: "F팀", rank: 5, players: [["채로희", 3, 5], ["운좋은49히도라", 5, 3], ["Ejun", 2, 4]] },
+      { name: "C팀", rank: 6, players: [["내가중빡이", 4, 6], ["dusksw0", 1, 6], ["창근", 0, 6]] },
+      { name: "E팀", rank: 7, players: [["Zakaranda", 7, 5], ["그머지", 3, 5], ["SeanJoaquin", 5, 4]] }
+    ]
+  };
+
+  var TIER_COUNT = 3;
+
+  /* ---------- URL codec: JSON → UTF-8 → base64url in the hash ---------- */
+
+  function encode(obj) {
+    var bytes = new TextEncoder().encode(JSON.stringify(obj));
+    var bin = "";
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+
+  function decode(str) {
+    var b64 = str.replace(/-/g, "+").replace(/_/g, "/");
+    while (b64.length % 4) b64 += "=";
+    var bin = atob(b64);
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return JSON.parse(new TextDecoder().decode(bytes));
+  }
+
+  /* ---------- scoring ---------- */
+
+  function score(kills, deaths, teamRank, teamCount) {
+    var kd = deaths > 0 ? kills / deaths : kills;
+    return kd * 10 + (teamCount + 1 - teamRank) * 2;
+  }
+
+  function build(data) {
+    var teamCount = data.teams.length;
+    var promote = Math.max(0, Math.min(data.promote || 2, Math.floor(teamCount / 2)));
+    var tiers = [];
+    for (var t = 0; t < TIER_COUNT; t++) tiers.push([]);
+
+    data.teams.forEach(function (team) {
+      (team.players || []).forEach(function (p, idx) {
+        if (idx >= TIER_COUNT) return;
+        var kills = p[1], deaths = p[2];
+        tiers[idx].push({
+          name: p[0],
+          kills: kills,
+          deaths: deaths,
+          kd: deaths > 0 ? kills / deaths : kills,
+          team: team.name,
+          teamRank: team.rank,
+          tier: idx,
+          score: score(kills, deaths, team.rank, teamCount)
+        });
+      });
+    });
+
+    tiers.forEach(function (list, idx) {
+      list.sort(function (a, b) { return b.score - a.score || b.kd - a.kd; });
+      list.forEach(function (p, i) {
+        p.pos = i + 1;
+        var canRise = idx > 0 && i < promote;
+        var canFall = idx < TIER_COUNT - 1 && i >= list.length - promote;
+        p.move = canRise ? "up" : canFall ? "down" : "hold";
+        p.nextTier = idx + (canRise ? -1 : canFall ? 1 : 0);
+      });
+    });
+
+    return { tiers: tiers, promote: promote, teamCount: teamCount };
+  }
+
+  /* ---------- render ---------- */
+
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  };
+  var f1 = function (n) { return n.toFixed(1); };
+  var f2 = function (n) { return n.toFixed(2); };
+
+  var MOVE_LABEL = { up: "▲ 승격", down: "▼ 하락", hold: "─ 잔류" };
+
+  function tierName(data, i) {
+    var names = data.tierNames || [];
+    return names[i] || "";
+  }
+
+  function render(data) {
+    var model = build(data);
+    var all = model.tiers.flat();
+
+    $("seasonTag").textContent = "DELTA FORCE · DCINSIDE · " + (data.season || "");
+    $("fUp").textContent = model.promote;
+    $("fDown").textContent = model.promote;
+
+    var totalKills = all.reduce(function (s, p) { return s + p.kills; }, 0);
+    var totalDeaths = all.reduce(function (s, p) { return s + p.deaths; }, 0);
+    var top = all.slice().sort(function (a, b) { return b.score - a.score; })[0];
+    var moved = all.filter(function (p) { return p.move !== "hold"; }).length;
+
+    $("strip").innerHTML = [
+      cell("참가 선수", all.length + '<small> 명 · ' + model.teamCount + '팀</small>'),
+      cell("총 킬 / 데스", totalKills + '<small> / ' + totalDeaths + '</small>'),
+      cell("리그 평균 K/D", f2(totalDeaths ? totalKills / totalDeaths : 0)),
+      cell("최고 점수", esc(top.name) + '<small> · ' + f1(top.score) + '</small>'),
+      cell("티어 이동", moved + '<small> 명</small>')
+    ].join("");
+
+    $("board").innerHTML = model.tiers.map(function (list, idx) {
+      return '<div class="tier fade" style="animation-delay:' + (idx * 60) + 'ms">' +
+        '<header>' +
+          '<span class="t-no">' + (idx + 1) + '</span>' +
+          '<span class="t-name">' + esc(tierName(data, idx)) + '</span>' +
+          '<span class="t-note">' + (idx === 0 ? "하위 " + model.promote + "명 하락"
+            : idx === TIER_COUNT - 1 ? "상위 " + model.promote + "명 승격"
+            : "상위 " + model.promote + " ↑ / 하위 " + model.promote + " ↓") + '</span>' +
+        '</header>' +
+        list.map(function (p) {
+          return '<div class="row is-' + p.move + '">' +
+            '<span class="pos">' + String(p.pos).padStart(2, "0") + '</span>' +
+            '<span class="who">' +
+              '<div class="nm">' + esc(p.name) + '</div>' +
+              '<div class="meta">' + esc(p.team) + ' · ' + p.teamRank + '위 · ' +
+                p.kills + 'K ' + p.deaths + 'D · K/D ' + f2(p.kd) + '</div>' +
+            '</span>' +
+            '<span class="right">' +
+              '<span class="score">' + f1(p.score) + '</span>' +
+              '<span class="chip ' + p.move + '">' + MOVE_LABEL[p.move] + '</span>' +
+            '</span>' +
+          '</div>';
+        }).join("") +
+      '</div>';
+    }).join("");
+
+    var next = [];
+    for (var t = 0; t < TIER_COUNT; t++) next.push([]);
+    all.forEach(function (p) { next[p.nextTier].push(p); });
+    next.forEach(function (list) {
+      list.sort(function (a, b) { return b.score - a.score; });
+    });
+
+    $("next").innerHTML = next.map(function (list, idx) {
+      return '<section>' +
+        '<h3>' + (idx + 1) + '티어 · ' + esc(tierName(data, idx)) + '</h3>' +
+        '<ul>' + list.map(function (p) {
+          var from = p.tier === idx ? '' :
+            '<span class="chip ' + p.move + ' from">' + (p.tier + 1) + '티어 ' +
+            (p.move === "up" ? "↑" : "↓") + '</span>';
+          return '<li><span class="nm">' + esc(p.name) + '</span>' +
+            '<span class="num" style="color:var(--ink-3);font-size:.75rem">' + f1(p.score) + '</span>' +
+            from + '</li>';
+        }).join("") + '</ul>' +
+      '</section>';
+    }).join("");
+
+    var teams = data.teams.slice().sort(function (a, b) { return a.rank - b.rank; });
+    $("teamBody").innerHTML = teams.map(function (team) {
+      var k = 0, d = 0;
+      (team.players || []).forEach(function (p) { k += p[1]; d += p[2]; });
+      return '<tr>' +
+        '<td class="rk">' + (team.rank === 1 ? '<span class="medal">01 우승</span>' : String(team.rank).padStart(2, "0")) + '</td>' +
+        '<td style="font-weight:600">' + esc(team.name) + '</td>' +
+        '<td><div class="roster">' + (team.players || []).map(function (p, i) {
+          return '<span><em class="tg">T' + (i + 1) + '</em>' + esc(p[0]) +
+            '<em class="num" style="color:var(--ink-3);font-size:.75rem;font-style:normal">' +
+            p[1] + '/' + p[2] + '</em></span>';
+        }).join("") + '</div></td>' +
+        '<td class="num" style="text-align:right">' + k + '</td>' +
+        '<td class="num" style="text-align:right;font-weight:700">' + f2(d ? k / d : 0) + '</td>' +
+      '</tr>';
+    }).join("");
+
+    $("stamp").textContent = (data.season || "") + " · 종합 점수 기준 · " + all.length + "명";
+  }
+
+  function cell(label, value) {
+    return '<div><span class="eyebrow">' + label + '</span><span class="v">' + value + '</span></div>';
+  }
+
+  /* ---------- validation ---------- */
+
+  function validate(d) {
+    if (!d || typeof d !== "object") return "JSON 최상위는 객체여야 합니다.";
+    if (!Array.isArray(d.teams) || !d.teams.length) return "teams 배열이 비어 있습니다.";
+    for (var i = 0; i < d.teams.length; i++) {
+      var t = d.teams[i];
+      if (!t || typeof t.name !== "string") return (i + 1) + "번째 팀에 name(문자열)이 없습니다.";
+      if (typeof t.rank !== "number") return t.name + "에 rank(숫자)가 없습니다.";
+      if (!Array.isArray(t.players) || t.players.length !== TIER_COUNT)
+        return t.name + "의 players는 티어 순서대로 3명이어야 합니다.";
+      for (var j = 0; j < t.players.length; j++) {
+        var p = t.players[j];
+        if (!Array.isArray(p) || p.length !== 3 || typeof p[0] !== "string" ||
+            typeof p[1] !== "number" || typeof p[2] !== "number")
+          return t.name + " " + (j + 1) + "번 선수는 [이름, 킬, 데스] 형식이어야 합니다.";
+      }
+    }
+    return null;
+  }
+
+  /* ---------- wiring ---------- */
+
+  var current = DEFAULT;
+
+  function say(msg, kind) {
+    var el = $("status");
+    el.textContent = msg;
+    el.className = "status" + (kind ? " " + kind : "");
+  }
+
+  function showUrl() {
+    $("urlout").textContent = location.href;
+  }
+
+  function load() {
+    var hash = location.hash.replace(/^#/, "");
+    if (hash) {
+      try {
+        var parsed = decode(hash);
+        var err = validate(parsed);
+        if (err) throw new Error(err);
+        current = parsed;
+      } catch (e) {
+        current = DEFAULT;
+        say("주소의 데이터를 읽지 못해 기본 데이터로 되돌렸습니다 — " + e.message, "err");
+      }
+    }
+    $("ta").value = JSON.stringify(current, null, 2);
+    render(current);
+    showUrl();
+  }
+
+  $("apply").addEventListener("click", function () {
+    var parsed;
+    try {
+      parsed = JSON.parse($("ta").value);
+    } catch (e) {
+      say("JSON 문법 오류 — " + e.message, "err");
+      return;
+    }
+    var err = validate(parsed);
+    if (err) { say(err, "err"); return; }
+    current = parsed;
+    location.hash = encode(parsed);
+    render(current);
+    showUrl();
+    say("주소에 담았습니다. 이 링크를 그대로 공유하세요.", "ok");
+  });
+
+  $("copy").addEventListener("click", function () {
+    navigator.clipboard.writeText(location.href).then(function () {
+      say("주소를 복사했습니다.", "ok");
+    }, function () {
+      say("복사에 실패했습니다. 주소창에서 직접 복사해 주세요.", "err");
+    });
+  });
+
+  $("reset").addEventListener("click", function () {
+    current = DEFAULT;
+    location.hash = "";
+    $("ta").value = JSON.stringify(current, null, 2);
+    render(current);
+    showUrl();
+    say("기본 데이터로 되돌렸습니다.", "ok");
+  });
+
+  window.addEventListener("hashchange", load);
+  load();
+})();
+</script>
