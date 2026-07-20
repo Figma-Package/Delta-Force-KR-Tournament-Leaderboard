@@ -4,6 +4,6 @@ export const pad2 = (n) => String(n).padStart(2, '0')
 
 export const MOVE_LABEL = {
   up: '▲ 승격',
-  down: '▼ 하락',
-  hold: '─ 잔류',
+  down: '▼ 강등',
+  hold: '─ 유지',
 }

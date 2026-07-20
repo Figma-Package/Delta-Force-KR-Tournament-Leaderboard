@@ -3,7 +3,7 @@ import { f1 } from '../lib/format'
 export default function NextSeason({ standings }) {
   return (
     <>
-      <p className="sectitle">승격·하락 적용 후 티어별 로스터</p>
+      <p className="sectitle">승격·강등 적용 후 티어별 로스터</p>
       <div className="next">
         {standings.nextTiers.map((list, tier) => (
           <section key={tier}>

@@ -1,10 +1,7 @@
 import Logo from './Logo'
 
-/**
- * 메뉴는 장식이 아니라 실제로 동작합니다.
- * 검색은 검색창으로, 티어는 티어 필터로 초점을 옮깁니다.
- */
-export default function SiteHeader({ onSearch, onTier }) {
+/** 헤더 메뉴가 곧 화면 전환입니다. 전체 순위와 이동 대상 두 갈래입니다. */
+export default function SiteHeader({ view, onViewChange }) {
   return (
     <header className="siteheader">
       <a className="brand" href="./">
@@ -15,10 +12,20 @@ export default function SiteHeader({ onSearch, onTier }) {
       </a>
 
       <nav className="mainnav">
-        <button type="button" onClick={onSearch}>
+        <button
+          type="button"
+          className={view === 'search' ? 'on' : ''}
+          aria-current={view === 'search' ? 'page' : undefined}
+          onClick={() => onViewChange('search')}
+        >
           검색
         </button>
-        <button type="button" onClick={onTier}>
+        <button
+          type="button"
+          className={view === 'moves' ? 'on' : ''}
+          aria-current={view === 'moves' ? 'page' : undefined}
+          onClick={() => onViewChange('moves')}
+        >
           티어
         </button>
       </nav>

@@ -1,17 +1,22 @@
 import { TIER_COUNT } from '../lib/defaultData'
+import { ChevronDown, SearchIcon } from './icons'
 
 export default function TopBar({
+  view,
   seasons,
   seasonId,
   onSeasonChange,
   tierFilter,
   onTierChange,
+  moveFilter,
+  onMoveChange,
   query,
   onQueryChange,
   standings,
   searchRef,
-  tierRef,
 }) {
+  const moves = view === 'moves'
+
   return (
     <div className="topbar">
       <span className="select">
@@ -27,30 +32,47 @@ export default function TopBar({
             </option>
           ))}
         </select>
+        <ChevronDown />
       </span>
 
-      <span className="select">
-        <select
-          ref={tierRef}
-          aria-label="티어 필터"
-          value={tierFilter}
-          onChange={(e) => onTierChange(e.target.value)}
-        >
-          <option value="all">전체 티어</option>
-          {Array.from({ length: TIER_COUNT }, (_, t) => (
-            <option key={t} value={String(t)}>
-              {t + 1}티어
-            </option>
-          ))}
-        </select>
-      </span>
+      {/* 이동 대상 화면에서는 티어보다 승격·강등 구분이 먼저 필요합니다. */}
+      {moves ? (
+        <span className="select">
+          <select
+            aria-label="이동 구분"
+            value={moveFilter}
+            onChange={(e) => onMoveChange(e.target.value)}
+          >
+            <option value="all">승격 + 강등</option>
+            <option value="up">승격만</option>
+            <option value="down">강등만</option>
+          </select>
+          <ChevronDown />
+        </span>
+      ) : (
+        <span className="select">
+          <select
+            aria-label="티어 필터"
+            value={tierFilter}
+            onChange={(e) => onTierChange(e.target.value)}
+          >
+            <option value="all">전체 티어</option>
+            {Array.from({ length: TIER_COUNT }, (_, t) => (
+              <option key={t} value={String(t)}>
+                {t + 1}티어
+              </option>
+            ))}
+          </select>
+          <ChevronDown />
+        </span>
+      )}
 
       <div className="tallies">
         <span className="tally up">
           <span className="mark">▲</span> 승격 <b>{standings.totals.promoted}</b>명
         </span>
         <span className="tally down">
-          <span className="mark">▼</span> 하락 <b>{standings.totals.relegated}</b>명
+          <span className="mark">▼</span> 강등 <b>{standings.totals.relegated}</b>명
         </span>
         <span className="tally">
           선수 <b>{standings.players.length}</b>명 · {standings.teamCount}팀
@@ -58,9 +80,7 @@ export default function TopBar({
       </div>
 
       <div className="search">
-        <span className="icon" aria-hidden="true">
-          ⌕
-        </span>
+        <SearchIcon />
         <input
           ref={searchRef}
           type="search"

@@ -18,7 +18,7 @@ function Row({ p }) {
         </div>
       </td>
       <td>
-        {/* 승격·하락을 적용한 뒤의 티어를 보여주고, 움직인 선수만 원래 티어를 함께 답니다. */}
+        {/* 승격·강등을 적용한 뒤의 티어를 보여주고, 움직인 선수만 원래 티어를 함께 답니다. */}
         <span className="tiercell">
           <span className={`tierdot t${p.nextTier}`} />
           {p.nextTier + 1}티어
