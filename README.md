@@ -30,41 +30,52 @@ npm run format     # Prettier
 
 ## 데이터 형식
 
-페이지 하단 편집기에서 아래 JSON을 고치고 **링크 만들기**를 누르면 주소가 갱신됩니다.
+페이지 하단 **데이터 편집 · 시즌 추가**를 열고 JSON을 고친 뒤 **링크 만들기**를 누르면 주소가 갱신됩니다.
 
 ```jsonc
 {
-  "season": "시즌 1",
-  "promote": 2, // 티어별 승격/하락 인원
-  "tierNames": ["에이스", "코어", "루키"],
-  "teams": [
+  "seasons": [
     {
-      "name": "G팀",
-      "rank": 1, // 대회 최종 순위
-      // 배열 순서가 곧 티어입니다: [1티어, 2티어, 3티어]
-      "players": [
-        ["믕봉믕", 11, 4], // [이름, 킬, 데스]
-        ["델델델델델", 12, 3],
-        ["에이전트햄부기", 10, 2],
+      "id": "S01", // 상단 드롭다운에 표시되는 이름
+      "label": "1회 대회",
+      "promote": 2, // 티어별 승격/하락 인원
+      "tierNames": ["에이스", "코어", "루키"],
+      "teams": [
+        {
+          "name": "G팀",
+          "rank": 1, // 대회 최종 순위
+          // 배열 순서가 곧 티어입니다: [1티어, 2티어, 3티어]
+          "players": [
+            ["믕봉믕", 11, 4], // [이름, 킬, 데스]
+            ["델델델델델", 12, 3],
+            ["에이전트햄부기", 10, 2],
+          ],
+        },
       ],
     },
   ],
 }
 ```
 
-잘못된 JSON은 무엇이 틀렸는지 알려주고 기본 데이터로 되돌아갑니다.
+**시즌 추가**는 `seasons` 배열 뒤에 같은 모양으로 하나 더 붙이면 됩니다. 드롭다운에 자동으로 나타나고,
+기본 표시는 배열의 마지막(가장 최근) 시즌입니다.
+
+잘못된 JSON은 무엇이 틀렸는지 알려주고 기본 데이터로 되돌아갑니다. 시즌 `id`가 겹치면 그것도 잡아냅니다.
 
 ## 구조
 
 ```
 src/
-  lib/scoring.js      점수·순위·다음 시즌 로스터 계산 (순수 함수, Node로 바로 실행 가능)
-  lib/urlCodec.js     JSON ↔ base64url 인코딩 + 입력 검증
-  lib/defaultData.js  시즌 1 기본 데이터
+  lib/scoring.js        점수·순위·다음 시즌 로스터 계산 (순수 함수, Node로 바로 실행 가능)
+  lib/urlCodec.js       JSON ↔ base64url 인코딩 + 입력 검증
+  lib/defaultData.js    S01 기본 데이터
   hooks/useHashData.js  주소 해시를 상태의 원천으로 삼는 훅
-  components/         Masthead · TierBoard · NextSeason · TeamTable · DataEditor
-artifact/             claude.ai 아티팩트 게시용 단일 HTML (앱과 별개, 수동 동기화)
+  components/           TopBar · Leaderboard · NextSeason · DataEditor
+artifact/               claude.ai 아티팩트 게시용 단일 HTML (구버전 디자인, 앱과 별개)
 ```
+
+화면은 전적 검색 사이트 계열의 다크 리더보드 한 장입니다. 시즌·티어 드롭다운과 이름 검색으로 걸러 보고,
+행 왼쪽 색 띠와 맨 오른쪽 칸이 다음 시즌 이동 방향을 나타냅니다.
 
 ## 배포
 

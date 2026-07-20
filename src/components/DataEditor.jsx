@@ -48,38 +48,37 @@ export default function DataEditor({ data, onPublish, onReset }) {
   }
 
   return (
-    <section className="editor">
-      <div className="sec-head">
-        <span className="eyebrow">데이터</span>
-        <h2>URL에 기록 담기</h2>
-        <p>서버 없음 · 주소창이 곧 데이터베이스</p>
+    <details className="editor">
+      <summary>데이터 편집 · 시즌 추가</summary>
+
+      <div className="editorbody">
+        <p>
+          JSON을 고치고 <b>링크 만들기</b>를 누르면 결과가 통째로 담긴 주소가 만들어집니다. 그
+          주소만 공유하면 상대도 같은 성적표를 봅니다. 시즌은 <code>seasons</code> 배열에 하나 더
+          붙이면 상단 드롭다운에 바로 나타납니다.
+        </p>
+
+        <textarea
+          spellCheck="false"
+          aria-label="시즌 데이터 JSON"
+          value={draft}
+          onChange={(e) => {
+            dirty.current = true
+            setDraft(e.target.value)
+          }}
+        />
+
+        <div className="btns">
+          <button className="primary" onClick={publish}>
+            링크 만들기
+          </button>
+          <button onClick={copy}>주소 복사</button>
+          <button onClick={reset}>기본 데이터로</button>
+          {status.text && <span className={`status ${status.kind}`}>{status.text}</span>}
+        </div>
+
+        <div className="urlout">{href}</div>
       </div>
-
-      <label htmlFor="data-json">
-        아래 JSON을 고치고 <b>링크 만들기</b>를 누르면, 그 결과가 통째로 담긴 주소가 만들어집니다.
-        그 주소만 공유하면 상대도 같은 성적표를 봅니다.
-      </label>
-
-      <textarea
-        id="data-json"
-        spellCheck="false"
-        value={draft}
-        onChange={(e) => {
-          dirty.current = true
-          setDraft(e.target.value)
-        }}
-      />
-
-      <div className="btns">
-        <button className="primary" onClick={publish}>
-          링크 만들기
-        </button>
-        <button onClick={copy}>주소 복사</button>
-        <button onClick={reset}>기본 데이터로</button>
-        {status.text && <span className={`status ${status.kind}`}>{status.text}</span>}
-      </div>
-
-      <div className="urlout">{href}</div>
-    </section>
+    </details>
   )
 }
