@@ -1,4 +1,6 @@
 import { f1, f2, MOVE_LABEL } from '../lib/format'
+import Avatar from './Avatar'
+import { ArrowLeft, MoveMark } from './icons'
 
 function Row({ p }) {
   return (
@@ -6,9 +8,7 @@ function Row({ p }) {
       <td className={`rank num${p.rank <= 3 ? ' top' : ''}`}>{p.rank}</td>
       <td>
         <div className="player">
-          <span className={`avatar t${p.nextTier}`} aria-hidden="true">
-            {[...p.name][0]}
-          </span>
+          <Avatar name={p.name} tier={p.nextTier} />
           <span className="pname">
             {p.name}
             <span className="pteam">
@@ -25,7 +25,10 @@ function Row({ p }) {
           {p.move === 'hold' ? (
             <span className="tierpos">#{p.tierPos}</span>
           ) : (
-            <span className={`tierfrom ${p.move}`}>← {p.tier + 1}티어</span>
+            <span className={`tierfrom ${p.move}`}>
+              <ArrowLeft />
+              {p.tier + 1}티어
+            </span>
           )}
         </span>
       </td>
@@ -36,7 +39,12 @@ function Row({ p }) {
         <span className="d">{p.deaths}</span>
       </td>
       <td className="r ratio num">{f2(p.kd)}</td>
-      <td className={`c movecell ${p.move}`}>{MOVE_LABEL[p.move]}</td>
+      <td className={`c movecell ${p.move}`}>
+        <span className="moveinner">
+          <MoveMark move={p.move} />
+          {MOVE_LABEL[p.move]}
+        </span>
+      </td>
     </tr>
   )
 }

@@ -1,4 +1,5 @@
 import { f1 } from '../lib/format'
+import { MoveMark } from './icons'
 
 export default function NextSeason({ standings }) {
   return (
@@ -17,7 +18,8 @@ export default function NextSeason({ standings }) {
                   <span>{p.name}</span>
                   {p.tier !== tier && (
                     <span className={`tag ${p.move}`}>
-                      {p.move === 'up' ? '▲' : '▼'} {p.tier + 1}티어
+                      <MoveMark move={p.move} />
+                      {p.tier + 1}티어
                     </span>
                   )}
                   <span className="sc">{f1(p.score)}</span>

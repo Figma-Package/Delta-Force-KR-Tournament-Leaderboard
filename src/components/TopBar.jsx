@@ -1,5 +1,20 @@
 import { TIER_COUNT } from '../lib/defaultData'
-import { ChevronDown, SearchIcon } from './icons'
+import Select from './Select'
+import { MoveMark, SearchIcon } from './icons'
+
+const MOVE_OPTIONS = [
+  { value: 'all', label: '승격 + 강등' },
+  { value: 'up', label: '승격만' },
+  { value: 'down', label: '강등만' },
+]
+
+const TIER_OPTIONS = [
+  { value: 'all', label: '전체 티어' },
+  ...Array.from({ length: TIER_COUNT }, (_, t) => ({
+    value: String(t),
+    label: `${t + 1}티어`,
+  })),
+]
 
 export default function TopBar({
   view,
@@ -15,64 +30,43 @@ export default function TopBar({
   standings,
   searchRef,
 }) {
-  const moves = view === 'moves'
+  const seasonOptions = seasons.map((s) => ({
+    value: s.id,
+    label: s.label ? `${s.id} · ${s.label}` : s.id,
+  }))
 
   return (
     <div className="topbar">
-      <span className="select">
-        <select
-          aria-label="시즌 선택"
-          value={seasonId}
-          onChange={(e) => onSeasonChange(e.target.value)}
-        >
-          {seasons.map((s) => (
-            <option key={s.id} value={s.id}>
-              {s.id}
-              {s.label ? ` · ${s.label}` : ''}
-            </option>
-          ))}
-        </select>
-        <ChevronDown />
-      </span>
+      <Select
+        ariaLabel="시즌 선택"
+        value={seasonId}
+        options={seasonOptions}
+        onChange={onSeasonChange}
+      />
 
       {/* 이동 대상 화면에서는 티어보다 승격·강등 구분이 먼저 필요합니다. */}
-      {moves ? (
-        <span className="select">
-          <select
-            aria-label="이동 구분"
-            value={moveFilter}
-            onChange={(e) => onMoveChange(e.target.value)}
-          >
-            <option value="all">승격 + 강등</option>
-            <option value="up">승격만</option>
-            <option value="down">강등만</option>
-          </select>
-          <ChevronDown />
-        </span>
+      {view === 'moves' ? (
+        <Select
+          ariaLabel="이동 구분"
+          value={moveFilter}
+          options={MOVE_OPTIONS}
+          onChange={onMoveChange}
+        />
       ) : (
-        <span className="select">
-          <select
-            aria-label="티어 필터"
-            value={tierFilter}
-            onChange={(e) => onTierChange(e.target.value)}
-          >
-            <option value="all">전체 티어</option>
-            {Array.from({ length: TIER_COUNT }, (_, t) => (
-              <option key={t} value={String(t)}>
-                {t + 1}티어
-              </option>
-            ))}
-          </select>
-          <ChevronDown />
-        </span>
+        <Select
+          ariaLabel="티어 필터"
+          value={tierFilter}
+          options={TIER_OPTIONS}
+          onChange={onTierChange}
+        />
       )}
 
       <div className="tallies">
         <span className="tally up">
-          <span className="mark">▲</span> 승격 <b>{standings.totals.promoted}</b>명
+          <MoveMark move="up" /> 승격 <b>{standings.totals.promoted}</b>명
         </span>
         <span className="tally down">
-          <span className="mark">▼</span> 강등 <b>{standings.totals.relegated}</b>명
+          <MoveMark move="down" /> 강등 <b>{standings.totals.relegated}</b>명
         </span>
         <span className="tally">
           선수 <b>{standings.players.length}</b>명 · {standings.teamCount}팀
