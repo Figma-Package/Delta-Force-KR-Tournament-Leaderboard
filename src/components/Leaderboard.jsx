@@ -9,12 +9,7 @@ function Row({ p }) {
       <td>
         <div className="player">
           <Avatar name={p.name} tier={p.nextTier} />
-          <span className="pname">
-            {p.name}
-            <span className="pteam">
-              {p.team} {p.teamRank}위
-            </span>
-          </span>
+          <span className="pname">{p.name}</span>
         </div>
       </td>
       <td>

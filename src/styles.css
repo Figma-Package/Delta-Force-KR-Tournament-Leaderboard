@@ -445,12 +445,6 @@ tr.is-down td:first-child {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.pteam {
-  color: var(--ink-3);
-  font-weight: 400;
-  margin-left: 0.35rem;
-  font-size: 0.75rem;
-}
 
 .tiercell {
   display: flex;
