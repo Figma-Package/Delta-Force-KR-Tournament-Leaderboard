@@ -49,6 +49,7 @@ export default function App() {
         <span>
           점수 = (K/D × {KD_WEIGHT}) + ({standings.teamCount + 1} − 팀 순위) × {TEAM_RANK_WEIGHT} ·
           티어별 상하위 {standings.promote}명 이동
+          {standings.totals.jumped > 0 && ' · 통합 순위가 두 티어 이상 벌어지면 2단 이동'}
         </span>
       </footer>
     </div>

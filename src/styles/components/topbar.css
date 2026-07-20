@@ -41,6 +41,11 @@
 .tally.down b {
   color: var(--down);
 }
+/* 2단 이동은 없는 시즌이 더 많으므로, 있을 때만 눈에 띄게 둡니다. */
+.tally.jump,
+.tally.jump b {
+  color: var(--gold);
+}
 
 .search {
   position: relative;

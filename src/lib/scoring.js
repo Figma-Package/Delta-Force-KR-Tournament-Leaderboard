@@ -1,4 +1,4 @@
-import { DEFAULT_PROMOTE, MOVE, TIER_COUNT } from '../config/constants'
+import { DEFAULT_PROMOTE, isDown, isUp, JUMP_SIZE, MOVE, TIER_COUNT } from '../config/constants'
 
 /**
  * 점수 공식의 계수. 리그 성격을 바꾸는 손잡이라 이름을 붙여 밖으로 뺐습니다.
@@ -47,15 +47,72 @@ function collectTiers(teams, teamCount) {
 }
 
 /**
- * 티어 하나를 정렬하고 상·하위 promote명에 이동 방향을 붙입니다.
- * 1티어는 위가 없어 승격이, 마지막 티어는 아래가 없어 강등이 생기지 않습니다.
+ * 통합 순위를 티어 정원만큼씩 잘라 "점수로만 보면 몇 티어인가"를 매깁니다.
+ * 실제 티어와 이 값이 JUMP_SIZE 이상 벌어진 선수가 2단 이동 자격을 얻습니다.
  */
-function assignMoves(list, tier, promote) {
+function assignMeritTier(players, tierSize) {
+  players.forEach((p, i) => {
+    p.rank = i + 1
+    p.meritTier = Math.min(TIER_COUNT - 1, Math.floor(i / tierSize))
+  })
+}
+
+/**
+ * 2단 이동을 1:1 스왑으로 짭니다.
+ *
+ * 짝을 맞추는 이유는 티어별 인원을 유지하기 위해서입니다. 올라갈 자격자만 보내면
+ * 위 티어 인원이 늘고 아래 티어가 줍니다. 그래서 hi티어의 자격자(점수 높은 순)와
+ * lo티어의 자격자(점수 낮은 순)를 같은 수만큼 뽑아 자리를 맞바꿉니다.
+ *
+ * 자격자 수가 서로 다르면 적은 쪽에 맞추고, 한 시즌 이동 인원(promote)도 넘지 않습니다.
+ */
+function planDoubleSwaps(players, promote) {
+  const swaps = []
+
+  for (let hi = JUMP_SIZE; hi < TIER_COUNT; hi++) {
+    const lo = hi - JUMP_SIZE
+
+    // players는 점수 내림차순이므로 risers는 잘한 순, fallers는 뒤집어 못한 순이 됩니다.
+    const risers = players.filter((p) => p.tier === hi && p.meritTier <= lo)
+    const fallers = players.filter((p) => p.tier === lo && p.meritTier >= hi).reverse()
+
+    const pairs = Math.min(risers.length, fallers.length, promote)
+    for (let i = 0; i < pairs; i++) swaps.push({ up: risers[i], down: fallers[i] })
+  }
+  return swaps
+}
+
+/**
+ * 티어 사이 경계마다 남은 일반 이동 인원을 셉니다. 경계 i는 티어 i와 i+1 사이입니다.
+ *
+ * 2단 이동은 건너뛴 경계를 모두 지나가므로, 지나간 경계의 일반 슬롯을 하나씩 씁니다.
+ * 이 처리가 없으면 2단 이동이 생길 때마다 위 티어 인원이 늘어납니다.
+ */
+function planSlots(swaps, promote) {
+  const slots = Array.from({ length: TIER_COUNT - 1 }, () => promote)
+  for (const { up, down } of swaps) {
+    for (let b = down.tier; b < up.tier; b++) slots[b] -= 1
+  }
+  return slots
+}
+
+/**
+ * 티어 하나를 정렬하고 이동 방향을 붙입니다.
+ * 2단 이동이 확정된 선수는 이미 갈 곳이 정해졌으므로 일반 슬롯 경쟁에서 빠집니다.
+ */
+function assignMoves(list, tier, slots, fixed) {
   list.sort(byScore)
   list.forEach((p, i) => {
     p.tierPos = i + 1
-    const rises = tier > 0 && i < promote
-    const falls = tier < TIER_COUNT - 1 && i >= list.length - promote
+  })
+
+  const upCount = tier > 0 ? slots[tier - 1] : 0
+  const downCount = tier < TIER_COUNT - 1 ? slots[tier] : 0
+
+  const rest = list.filter((p) => !fixed.has(p))
+  rest.forEach((p, i) => {
+    const rises = i < upCount
+    const falls = i >= rest.length - downCount
     p.move = rises ? MOVE.UP : falls ? MOVE.DOWN : MOVE.HOLD
     p.nextTier = tier + (rises ? -1 : falls ? 1 : 0)
   })
@@ -76,27 +133,42 @@ function summarize(players) {
     kills,
     deaths,
     leagueKd: ratio(kills, deaths),
-    promoted: players.filter((p) => p.move === MOVE.UP).length,
-    relegated: players.filter((p) => p.move === MOVE.DOWN).length,
+    promoted: players.filter((p) => isUp(p.move)).length,
+    relegated: players.filter((p) => isDown(p.move)).length,
+    jumped: players.filter((p) => p.move === MOVE.UP2 || p.move === MOVE.DOWN2).length,
   }
 }
 
 /**
  * 시즌 하나를 화면이 그대로 쓸 수 있는 형태로 만듭니다.
- * 티어별 이동 판정 → 통합 순위 → 다음 시즌 로스터 → 합계 순으로 쌓습니다.
+ *
+ * 통합 순위 → 2단 이동 자격 판정 → 경계별 남은 슬롯 → 티어별 일반 이동 순으로 쌓습니다.
+ * 통합 순위를 먼저 내는 이유는, 2단 이동 자격이 티어 안이 아니라 리그 전체와의
+ * 비교에서 나오기 때문입니다.
  */
 export function buildStandings(season) {
   const teamCount = season.teams.length
   const promote = resolvePromote(season, teamCount)
 
   const tiers = collectTiers(season.teams, teamCount)
-  tiers.forEach((list, tier) => assignMoves(list, tier, promote))
 
   // 리더보드는 티어와 무관하게 점수 하나로 줄 세웁니다.
   const players = tiers.flat().sort(byScore)
-  players.forEach((p, i) => {
-    p.rank = i + 1
-  })
+  assignMeritTier(players, teamCount)
+
+  const swaps = planDoubleSwaps(players, promote)
+  const slots = planSlots(swaps, promote)
+
+  const fixed = new Set()
+  for (const { up, down } of swaps) {
+    up.move = MOVE.UP2
+    up.nextTier = up.tier - JUMP_SIZE
+    down.move = MOVE.DOWN2
+    down.nextTier = down.tier + JUMP_SIZE
+    fixed.add(up).add(down)
+  }
+
+  tiers.forEach((list, tier) => assignMoves(list, tier, slots, fixed))
 
   return {
     tiers,
@@ -104,6 +176,7 @@ export function buildStandings(season) {
     players,
     promote,
     teamCount,
+    swaps,
     totals: summarize(players),
   }
 }

@@ -67,6 +67,20 @@ tr.is-down td:first-child {
   box-shadow: inset 3px 0 0 var(--down);
 }
 
+/* 2단 이동은 띠를 굵히고 행 전체에 옅은 배경을 깔아 훑을 때 먼저 눈에 띄게 합니다. */
+tr.is-up2 td:first-child {
+  box-shadow: inset 5px 0 0 var(--up-2);
+}
+tr.is-down2 td:first-child {
+  box-shadow: inset 5px 0 0 var(--down-2);
+}
+tr.is-up2 td {
+  background: color-mix(in srgb, var(--up) 7%, transparent);
+}
+tr.is-down2 td {
+  background: color-mix(in srgb, var(--down) 7%, transparent);
+}
+
 .player {
   display: flex;
   align-items: center;
@@ -122,6 +136,14 @@ tr.is-down td:first-child {
 .tierfrom.down {
   color: var(--down);
 }
+.tierfrom.up2 {
+  color: var(--up-2);
+  font-weight: 700;
+}
+.tierfrom.down2 {
+  color: var(--down-2);
+  font-weight: 700;
+}
 
 /* ---------- 수치 칸 ---------- */
 
@@ -170,6 +192,14 @@ td.ratio {
 }
 .movecell.hold {
   color: var(--ink-3);
+}
+.movecell.up2 {
+  color: var(--up-2);
+  font-weight: 700;
+}
+.movecell.down2 {
+  color: var(--down-2);
+  font-weight: 700;
 }
 
 .empty {

@@ -54,3 +54,9 @@
 .next li .tag.down {
   color: var(--down);
 }
+.next li .tag.up2 {
+  color: var(--up-2);
+}
+.next li .tag.down2 {
+  color: var(--down-2);
+}

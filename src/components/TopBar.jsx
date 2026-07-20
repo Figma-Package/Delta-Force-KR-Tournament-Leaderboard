@@ -53,6 +53,11 @@ export default function TopBar({
         <span className="tally down">
           <MoveMark move={MOVE.DOWN} /> 강등 <b>{standings.totals.relegated}</b>명
         </span>
+        {standings.totals.jumped > 0 && (
+          <span className="tally jump">
+            2단 <b>{standings.totals.jumped}</b>명
+          </span>
+        )}
         <span className="tally">
           선수 <b>{standings.players.length}</b>명 · {standings.teamCount}팀
         </span>
