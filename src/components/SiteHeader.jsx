@@ -10,7 +10,7 @@ export default function SiteHeader({ onSearch, onTier }) {
       <a className="brand" href="./">
         <Logo size={30} />
         <span className="brandname">
-          델타포스 <b>티어리그</b>
+          델타포스 갤러리 <b>대회 리그</b>
         </span>
       </a>
 
