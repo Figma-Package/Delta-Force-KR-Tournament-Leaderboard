@@ -8,7 +8,6 @@ export const DEFAULT_DATA = {
       id: 'S01',
       label: '1회 대회',
       promote: 2,
-      tierNames: ['에이스', '코어', '루키'],
       teams: [
         {
           name: 'G팀',

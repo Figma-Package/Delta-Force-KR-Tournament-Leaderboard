@@ -9,7 +9,6 @@ export default function TopBar({
   query,
   onQueryChange,
   standings,
-  tierNames,
 }) {
   return (
     <div className="topbar">
@@ -37,7 +36,7 @@ export default function TopBar({
           <option value="all">전체 티어</option>
           {Array.from({ length: TIER_COUNT }, (_, t) => (
             <option key={t} value={String(t)}>
-              {t + 1}티어 · {tierNames[t] ?? ''}
+              {t + 1}티어
             </option>
           ))}
         </select>

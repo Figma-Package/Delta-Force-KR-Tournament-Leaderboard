@@ -1,15 +1,15 @@
 import { f1 } from '../lib/format'
 
-export default function NextSeason({ standings, tierNames = [] }) {
+export default function NextSeason({ standings }) {
   return (
     <>
-      <p className="sectitle">다음 시즌 로스터</p>
+      <p className="sectitle">승격·하락 적용 후 티어별 로스터</p>
       <div className="next">
         {standings.nextTiers.map((list, tier) => (
           <section key={tier}>
             <h3>
               <span className={`tierdot t${tier}`} />
-              {tier + 1}티어 · {tierNames[tier] ?? ''}
+              {tier + 1}티어
             </h3>
             <ul>
               {list.map((p) => (

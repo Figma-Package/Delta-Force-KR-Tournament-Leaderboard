@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react'
-import DataEditor from './components/DataEditor'
 import Leaderboard from './components/Leaderboard'
 import NextSeason from './components/NextSeason'
 import TopBar from './components/TopBar'
@@ -7,7 +6,7 @@ import { useHashData } from './hooks/useHashData'
 import { buildStandings } from './lib/scoring'
 
 export default function App() {
-  const { data, error, publish, reset } = useHashData()
+  const { data, error } = useHashData()
   const [seasonId, setSeasonId] = useState(null)
   const [tierFilter, setTierFilter] = useState('all')
   const [query, setQuery] = useState('')
@@ -17,12 +16,12 @@ export default function App() {
     data.seasons.find((s) => s.id === seasonId) ?? data.seasons[data.seasons.length - 1]
 
   const standings = useMemo(() => buildStandings(season), [season])
-  const tierNames = season.tierNames ?? []
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase()
     return standings.players.filter((p) => {
-      if (tierFilter !== 'all' && p.tier !== Number(tierFilter)) return false
+      // 표가 적용 후 티어를 보여주므로 필터도 적용 후 기준으로 겁니다.
+      if (tierFilter !== 'all' && p.nextTier !== Number(tierFilter)) return false
       if (q && !p.name.toLowerCase().includes(q) && !p.team.toLowerCase().includes(q)) return false
       return true
     })
@@ -39,7 +38,6 @@ export default function App() {
         query={query}
         onQueryChange={setQuery}
         standings={standings}
-        tierNames={tierNames}
       />
 
       {error && (
@@ -48,11 +46,9 @@ export default function App() {
         </p>
       )}
 
-      <Leaderboard players={visible} tierNames={tierNames} />
+      <Leaderboard players={visible} />
 
-      <NextSeason standings={standings} tierNames={tierNames} />
-
-      <DataEditor data={data} onPublish={publish} onReset={reset} />
+      <NextSeason standings={standings} />
 
       <footer>
         <span>DELTA FORCE · DCINSIDE TIER LEAGUE</span>
