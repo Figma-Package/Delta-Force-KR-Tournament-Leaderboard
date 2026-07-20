@@ -1,15 +1,22 @@
-import { TIER_COUNT } from './defaultData.js'
+import { compressToEncodedURIComponent, decompressFromEncodedURIComponent } from 'lz-string'
 
-/** JSON → UTF-8 → base64url. 주소창에 그대로 실을 수 있는 형태로 만듭니다. */
+/**
+ * 데이터를 주소 해시에 싣는 방식. 이 앱의 저장소가 주소창이므로 길이가 곧 수명입니다.
+ *
+ * base64는 원본보다 33% 길어져 시즌이 쌓이면 링크가 브라우저·메신저 한계에 걸립니다.
+ * 그래서 lz-string으로 압축하고, 압축본임을 알리는 접두사를 붙입니다.
+ * 접두사가 없는 해시는 예전 base64url 링크로 보고 그대로 읽어 줍니다.
+ */
+
+/** 압축 형식 표시. lz-string의 URI 인코딩 알파벳(A-Za-z0-9+-$)에 없는 글자라 섞이지 않습니다. */
+const COMPRESSED_PREFIX = 'c~'
+
 export function encode(data) {
-  const bytes = new TextEncoder().encode(JSON.stringify(data))
-  let bin = ''
-  for (const b of bytes) bin += String.fromCharCode(b)
-  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+  return COMPRESSED_PREFIX + compressToEncodedURIComponent(JSON.stringify(data))
 }
 
-/** base64url → UTF-8 → JSON. 형식이 깨졌으면 예외를 던집니다. */
-export function decode(str) {
+/** 예전 링크 호환용 base64url 해독. 새로 만들지는 않고 읽기만 합니다. */
+function decodeLegacy(str) {
   let b64 = str.replace(/-/g, '+').replace(/_/g, '/')
   while (b64.length % 4) b64 += '='
   const bin = atob(b64)
@@ -17,48 +24,11 @@ export function decode(str) {
   return JSON.parse(new TextDecoder().decode(bytes))
 }
 
-/** 시즌 하나의 형태를 확인합니다. 문제가 있으면 한국어 문장을, 없으면 null을 돌려줍니다. */
-function validateSeason(season, where) {
-  if (!season || typeof season !== 'object') return `${where}이(가) 객체가 아닙니다.`
-  if (typeof season.id !== 'string' || !season.id) return `${where}에 id(문자열)가 없습니다.`
-  if (!Array.isArray(season.teams) || season.teams.length === 0)
-    return `${season.id}의 teams 배열이 비어 있습니다.`
+/** 해시 문자열 → 데이터. 형식이 깨졌으면 예외를 던집니다. */
+export function decode(str) {
+  if (!str.startsWith(COMPRESSED_PREFIX)) return decodeLegacy(str)
 
-  for (const [i, team] of season.teams.entries()) {
-    if (!team || typeof team.name !== 'string')
-      return `${season.id} ${i + 1}번째 팀에 name(문자열)이 없습니다.`
-    if (typeof team.rank !== 'number') return `${season.id} ${team.name}에 rank(숫자)가 없습니다.`
-    if (!Array.isArray(team.players) || team.players.length !== TIER_COUNT)
-      return `${season.id} ${team.name}의 players는 티어 순서대로 ${TIER_COUNT}명이어야 합니다.`
-
-    for (const [j, p] of team.players.entries()) {
-      if (
-        !Array.isArray(p) ||
-        p.length !== 3 ||
-        typeof p[0] !== 'string' ||
-        typeof p[1] !== 'number' ||
-        typeof p[2] !== 'number'
-      )
-        return `${season.id} ${team.name} ${j + 1}번 선수는 [이름, 킬, 데스] 형식이어야 합니다.`
-      if (p[1] < 0 || p[2] < 0)
-        return `${season.id} ${team.name} ${p[0]}의 킬·데스는 0 이상이어야 합니다.`
-    }
-  }
-  return null
-}
-
-export function validate(data) {
-  if (!data || typeof data !== 'object' || Array.isArray(data))
-    return 'JSON 최상위는 객체여야 합니다.'
-  if (!Array.isArray(data.seasons) || data.seasons.length === 0)
-    return 'seasons 배열이 비어 있습니다.'
-
-  const ids = new Set()
-  for (const [i, season] of data.seasons.entries()) {
-    const problem = validateSeason(season, `${i + 1}번째 시즌`)
-    if (problem) return problem
-    if (ids.has(season.id)) return `시즌 id "${season.id}"가 중복됩니다.`
-    ids.add(season.id)
-  }
-  return null
+  const json = decompressFromEncodedURIComponent(str.slice(COMPRESSED_PREFIX.length))
+  if (!json) throw new Error('압축된 데이터를 풀지 못했습니다.')
+  return JSON.parse(json)
 }

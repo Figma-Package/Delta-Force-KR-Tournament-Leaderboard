@@ -1,0 +1,33 @@
+/* 리셋과 문서 기본값. 여기서는 특정 컴포넌트를 다루지 않습니다. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 14px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 표의 숫자가 자리마다 흔들리지 않게 합니다. */
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 초점 표시를 한곳에서 관리합니다. */
+:where(button, a, input):focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 1px;
+}

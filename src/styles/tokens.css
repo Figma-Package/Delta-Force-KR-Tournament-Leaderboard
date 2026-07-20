@@ -1,0 +1,35 @@
+/* 색과 서체의 단일 출처. 값을 바꾸려면 여기만 고칩니다. */
+
+:root {
+  --bg: #14141b;
+  --panel: #1c1c25;
+  --panel-2: #22222d;
+  --head: #2a2a37;
+  --line: #2e2e3c;
+  --line-soft: #26262f;
+
+  --ink: #dbdce2;
+  --ink-2: #9fa0ab;
+  --ink-3: #6f7079;
+
+  --blue: #5b7bee;
+  --gold: #f0c04a;
+  --win: #2c5ae8;
+  --loss: #e84057;
+  --up: #3ec98a;
+  --down: #e8635a;
+
+  /* 티어 색. constants.js의 티어 인덱스(0 = 1티어)와 짝을 맞춥니다. */
+  --tier-0: #e0b445;
+  --tier-1: #8ea4d6;
+  --tier-2: #b3835f;
+
+  --sans:
+    'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Segoe UI',
+    'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+  --mono: ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+
+  /* 되풀이되는 값들 */
+  --radius: 6px;
+  --speed: 0.14s;
+}

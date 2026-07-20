@@ -1,0 +1,75 @@
+/* 상단 바 — 시즌·필터 드롭다운, 요약 수치, 검색 입력 */
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 0.75rem;
+}
+
+.tallies {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  margin-left: auto;
+  flex-wrap: wrap;
+}
+.tally {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.8125rem;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.tally b {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.tally .mark-ico {
+  flex: none;
+}
+.tally.up,
+.tally.up b {
+  color: var(--up);
+}
+.tally.down,
+.tally.down b {
+  color: var(--down);
+}
+
+.search {
+  position: relative;
+  flex: 1 1 14rem;
+  min-width: 12rem;
+}
+.search input {
+  width: 100%;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font: inherit;
+  padding: 0.5rem 0.75rem 0.5rem 2rem;
+  transition: border-color var(--speed) ease;
+}
+.search input:hover {
+  border-color: var(--ink-3);
+}
+.search input::placeholder {
+  color: var(--ink-3);
+}
+.search:focus-within .search-ico {
+  color: var(--blue);
+}
+.search .search-ico {
+  position: absolute;
+  left: 0.65rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--ink-3);
+  pointer-events: none;
+}

@@ -1,6 +1,12 @@
-import Logo from './Logo'
+import { VIEW } from '../config/constants'
+import { Logo } from './ui'
 
-/** 헤더 메뉴가 곧 화면 전환입니다. 전체 순위와 이동 대상 두 갈래입니다. */
+/** 헤더 메뉴가 곧 화면 전환입니다. 갈래를 늘리려면 이 목록에 한 줄 더합니다. */
+const NAV_ITEMS = [
+  { view: VIEW.SEARCH, label: '검색' },
+  { view: VIEW.MOVES, label: '티어' },
+]
+
 export default function SiteHeader({ view, onViewChange }) {
   return (
     <header className="siteheader">
@@ -12,22 +18,20 @@ export default function SiteHeader({ view, onViewChange }) {
       </a>
 
       <nav className="mainnav">
-        <button
-          type="button"
-          className={view === 'search' ? 'on' : ''}
-          aria-current={view === 'search' ? 'page' : undefined}
-          onClick={() => onViewChange('search')}
-        >
-          검색
-        </button>
-        <button
-          type="button"
-          className={view === 'moves' ? 'on' : ''}
-          aria-current={view === 'moves' ? 'page' : undefined}
-          onClick={() => onViewChange('moves')}
-        >
-          티어
-        </button>
+        {NAV_ITEMS.map((item) => {
+          const on = view === item.view
+          return (
+            <button
+              key={item.view}
+              type="button"
+              className={on ? 'on' : ''}
+              aria-current={on ? 'page' : undefined}
+              onClick={() => onViewChange(item.view)}
+            >
+              {item.label}
+            </button>
+          )
+        })}
       </nav>
     </header>
   )

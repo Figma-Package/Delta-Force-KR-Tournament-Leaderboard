@@ -1,0 +1,40 @@
+/* 선수 아바타 — 공용 이미지를 쓰되 실패하면 이름 첫 글자로 물러납니다.
+   티어 색은 tokens.css의 --tier-* 를 따릅니다. */
+
+.avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 0.875rem;
+  color: #10101a;
+  flex: none;
+  border: 2px solid var(--line);
+}
+.avatar.t0 {
+  background: linear-gradient(140deg, #f3d07a, #c9962e);
+}
+.avatar.t1 {
+  background: linear-gradient(140deg, #9db4e8, #6b83bb);
+}
+.avatar.t2 {
+  background: linear-gradient(140deg, #c79a76, #96684a);
+}
+
+/* 이미지 아바타는 테두리 색만 티어를 따르고 배경은 이미지가 채웁니다. */
+.avatar.img {
+  background: var(--bg);
+  object-fit: cover;
+  padding: 0;
+}
+.avatar.img.t0 {
+  border-color: var(--tier-0);
+}
+.avatar.img.t1 {
+  border-color: var(--tier-1);
+}
+.avatar.img.t2 {
+  border-color: var(--tier-2);
+}

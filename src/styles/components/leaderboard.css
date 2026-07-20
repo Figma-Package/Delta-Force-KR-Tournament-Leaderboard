@@ -1,0 +1,179 @@
+/* 리더보드 표 — 순위, 선수, 티어, 점수, 킬/데스, 이동 방향 */
+
+.board {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--panel);
+}
+.tablewrap {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+}
+
+thead th {
+  background: var(--head);
+  color: var(--ink-2);
+  font-weight: 500;
+  font-size: 0.75rem;
+  text-align: left;
+  padding: 0.625rem 0.75rem;
+  white-space: nowrap;
+}
+
+tbody td {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--line-soft);
+  white-space: nowrap;
+  vertical-align: middle;
+}
+tbody tr:last-child td {
+  border-bottom: 0;
+}
+tbody tr:hover td {
+  background: var(--panel-2);
+}
+
+/* 가운데·오른쪽 정렬은 머리와 본문이 같은 클래스를 씁니다. */
+th.c,
+td.c {
+  text-align: center;
+}
+th.r,
+td.r {
+  text-align: right;
+}
+
+td.rank {
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+  width: 3rem;
+}
+td.rank.top {
+  color: var(--gold);
+  font-weight: 700;
+}
+
+/* 이동 방향은 색 띠로도 읽히게 합니다. 화살표만으로는 훑을 때 놓칩니다. */
+tr.is-up td:first-child {
+  box-shadow: inset 3px 0 0 var(--up);
+}
+tr.is-down td:first-child {
+  box-shadow: inset 3px 0 0 var(--down);
+}
+
+.player {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-width: 0;
+}
+.pname {
+  font-weight: 600;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------- 티어 칸 ---------- */
+
+.tiercell {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.tierdot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex: none;
+}
+.tierdot.t0 {
+  background: var(--tier-0);
+}
+.tierdot.t1 {
+  background: var(--tier-1);
+}
+.tierdot.t2 {
+  background: var(--tier-2);
+}
+.tierpos {
+  color: var(--ink-3);
+}
+.tierfrom {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+}
+.tierfrom .arrow-ico {
+  flex: none;
+  opacity: 0.85;
+}
+.tierfrom.up {
+  color: var(--up);
+}
+.tierfrom.down {
+  color: var(--down);
+}
+
+/* ---------- 수치 칸 ---------- */
+
+td.score {
+  color: var(--blue);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 킬 / 데스 — 숫자 그대로 보여주고 색으로만 구분합니다. */
+td.kd {
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+td.kd .k {
+  color: #6f95ff;
+}
+td.kd .d {
+  color: #ff7a86;
+}
+td.kd .slash {
+  color: var(--ink-3);
+  margin: 0 0.3rem;
+}
+
+td.ratio {
+  font-weight: 700;
+  color: var(--ink);
+  padding-right: 1.25rem;
+}
+
+.movecell {
+  font-weight: 600;
+  font-size: 0.75rem;
+}
+.moveinner {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+}
+.movecell.up {
+  color: var(--up);
+}
+.movecell.down {
+  color: var(--down);
+}
+.movecell.hold {
+  color: var(--ink-3);
+}
+
+.empty {
+  padding: 2.5rem 1rem;
+  text-align: center;
+  color: var(--ink-3);
+}

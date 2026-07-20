@@ -1,7 +1,11 @@
-/** 티어 개수. players 배열의 인덱스가 곧 티어(0 = 1티어)입니다. */
-export const TIER_COUNT = 3
-
-/** 시즌을 추가할 때는 이 배열 뒤에 같은 모양으로 하나 더 붙이면 됩니다. */
+/**
+ * 대회 결과 원본. 규칙(TIER_COUNT 등)은 src/config/constants.js에 있고
+ * 이 파일은 콘텐츠만 담습니다 — 시즌을 추가할 때 여기만 고치면 됩니다.
+ *
+ * 시즌 하나의 모양:
+ *   { id, label, promote, teams: [{ name, rank, players: [[이름, 킬, 데스], ...] }] }
+ *   players는 티어 순서대로 TIER_COUNT명 (0번이 1티어).
+ */
 export const DEFAULT_DATA = {
   seasons: [
     {

@@ -12,6 +12,7 @@ npm run build      # dist/ 생성
 npm run preview    # 빌드 결과 확인
 npm run lint       # ESLint
 npm run format     # Prettier
+npm run test       # Vitest (점수 계산·URL 인코딩)
 ```
 
 ## 점수 계산
@@ -26,11 +27,12 @@ npm run format     # Prettier
 시즌 1 기준 최고점은 3티어의 에이전트햄부기(64.0, 10킬 2데스 · 우승팀)입니다.
 
 > 팀 순위 보너스가 최대 14점이라, 킬이 거의 없는 선수는 소속팀 성적만으로 순위가 갈립니다.
-> 개인 기여를 더 강조하려면 [`src/lib/scoring.js`](src/lib/scoring.js)의 팀 보너스 계수 `2`를 낮추면 됩니다.
+> 개인 기여를 더 강조하려면 [`src/lib/scoring.js`](src/lib/scoring.js)의 `TEAM_RANK_WEIGHT`를 낮추면 됩니다.
+> 두 계수(`KD_WEIGHT`, `TEAM_RANK_WEIGHT`)는 이름 있는 상수라 푸터 문구도 자동으로 따라갑니다.
 
 ## 데이터 형식
 
-데이터는 [`src/lib/defaultData.js`](src/lib/defaultData.js)에 있습니다. 화면에 편집기는 없습니다.
+데이터는 [`src/data/seasons.js`](src/data/seasons.js)에 있습니다. 화면에 편집기는 없습니다.
 
 ```jsonc
 {
@@ -63,15 +65,40 @@ npm run format     # Prettier
 
 ## 구조
 
+계층이 한 방향으로만 의존합니다: `config` ← `lib` ← `hooks` ← `components` ← `App`.
+아래층은 위층을 모르므로, 순수 로직(`lib`)은 화면 없이 그대로 테스트할 수 있습니다.
+
 ```
 src/
-  lib/scoring.js        점수·순위·다음 시즌 로스터 계산 (순수 함수, Node로 바로 실행 가능)
-  lib/urlCodec.js       JSON ↔ base64url 인코딩 + 입력 검증
-  lib/defaultData.js    S01 기본 데이터
-  hooks/useHashData.js  주소 해시를 상태의 원천으로 삼는 훅
-  components/           TopBar · Leaderboard · NextSeason · DataEditor
-artifact/               claude.ai 아티팩트 게시용 단일 HTML (구버전 디자인, 앱과 별개)
+  config/constants.js       티어 수·화면 갈래·이동 방향 등 공용 이름 (단일 진실 공급원)
+  data/seasons.js           대회 결과 원본. 시즌 추가는 여기만 고칩니다
+
+  lib/scoring.js            점수·순위·다음 시즌 로스터 계산 (순수 함수)
+  lib/filters.js            리더보드 필터 규칙 + 드롭다운 항목 목록
+  lib/schema.js             주소로 들어온 데이터 검증 (한국어 메시지)
+  lib/urlCodec.js           JSON ↔ 압축 해시 (lz-string, 예전 base64 링크 호환)
+  lib/format.js             표에 찍을 숫자 자릿수
+
+  hooks/useHashData.js      주소 해시를 상태의 원천으로 삼는 훅
+  hooks/useSeasonStandings.js  보고 있는 시즌과 그 계산 결과
+  hooks/usePlayerFilters.js    필터 상태 한 덩어리 + 걸러진 목록
+
+  components/ui/            도메인을 모르는 재사용 부품 (Select · Avatar · Logo · icons)
+  components/               SiteHeader · TopBar · Leaderboard · NextSeason · TierBadge
+  styles/                   tokens → base → layout → components/*.css 순으로 읽힘
+artifact/                   claude.ai 아티팩트 게시용 단일 HTML (구버전 디자인, 앱과 별개)
 ```
+
+**확장할 때 손대는 곳**
+
+| 하고 싶은 일   | 고칠 파일                                                               |
+| -------------- | ----------------------------------------------------------------------- |
+| 시즌 추가      | `data/seasons.js`                                                       |
+| 점수식 조정    | `lib/scoring.js`의 `KD_WEIGHT` · `TEAM_RANK_WEIGHT`                     |
+| 티어 수 변경   | `config/constants.js`의 `TIER_COUNT` + `styles/tokens.css`의 `--tier-*` |
+| 필터 추가      | `lib/filters.js` + `TopBar`에 `<Select>` 한 줄                          |
+| 화면 갈래 추가 | `config/constants.js`의 `VIEW` + `SiteHeader`의 `NAV_ITEMS`             |
+| 색·서체 변경   | `styles/tokens.css`                                                     |
 
 화면은 전적 검색 사이트 계열의 다크 리더보드 한 장입니다. 시즌·티어 드롭다운과 이름 검색으로 걸러 보고,
 행 왼쪽 색 띠와 맨 오른쪽 칸이 이동 방향을 나타냅니다.
@@ -86,6 +113,17 @@ artifact/               claude.ai 아티팩트 게시용 단일 HTML (구버전 
 URL에 들어가는 것은 원본 값입니다 — 선수 이름, 킬, 데스, 소속팀, 팀 순위, 티어(배열 순서), 시즌 정보.
 **점수와 K/D는 저장하지 않고 매번 계산합니다.** 계산 결과까지 URL에 넣으면 나중에 점수식을 고쳤을 때
 저장된 값과 화면 값이 어긋나기 때문입니다. 원본만 있으면 언제 열어도 같은 결과가 나옵니다.
+
+주소창이 저장소이므로 **길이가 곧 수명입니다.** base64는 원본보다 33% 길어져 시즌이 쌓이면
+브라우저·메신저의 링크 한계에 걸립니다. 그래서 `lz-string`으로 압축하고 `c~` 접두사를 붙입니다.
+
+| 시즌 수 | 압축 (현재) | base64 (예전) |
+| ------: | ----------: | ------------: |
+|       1 |       658자 |         982자 |
+|      10 |     2,748자 |       9,658자 |
+|      20 |     4,344자 |      19,298자 |
+
+접두사가 없는 해시는 예전 base64 링크로 보고 그대로 읽으므로, **이미 공유된 링크는 계속 동작합니다.**
 
 ## 배포
 

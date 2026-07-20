@@ -1,3 +1,5 @@
+import { MOVE } from '../../config/constants'
+
 /** 폼 컨트롤용 아이콘. currentColor를 쓰므로 색은 CSS에서 정합니다. */
 
 export function ChevronDown({ size = 14 }) {
@@ -21,7 +23,7 @@ export function ChevronDown({ size = 14 }) {
 
 /** 승격 ▲ / 강등 ▼ / 유지 ─ 를 대신하는 삼각·막대 표식. */
 export function MoveMark({ move, size = 9 }) {
-  if (move === 'hold') {
+  if (move === MOVE.HOLD) {
     return (
       <svg
         className="ico mark-ico"
@@ -36,7 +38,10 @@ export function MoveMark({ move, size = 9 }) {
   }
   return (
     <svg className="ico mark-ico" width={size} height={size} viewBox="0 0 10 10" aria-hidden="true">
-      <path d={move === 'up' ? 'M5 1.2 9.2 8.4H0.8z' : 'M5 8.8 0.8 1.6h8.4z'} fill="currentColor" />
+      <path
+        d={move === MOVE.UP ? 'M5 1.2 9.2 8.4H0.8z' : 'M5 8.8 0.8 1.6h8.4z'}
+        fill="currentColor"
+      />
     </svg>
   )
 }

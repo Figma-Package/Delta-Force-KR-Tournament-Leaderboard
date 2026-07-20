@@ -1,0 +1,36 @@
+/* 페이지 골격 — 폭, 세로 흐름, 그리고 어디에도 속하지 않는 잔여물. */
+
+.wrap {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 1.25rem 1rem 4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.sectitle {
+  font-size: 0.8125rem;
+  color: var(--ink-2);
+  font-weight: 600;
+  padding: 0 0.125rem;
+}
+
+/* 주소의 데이터가 깨졌을 때만 나타나는 안내 */
+.status {
+  font-size: 0.75rem;
+  color: var(--ink-3);
+}
+.status.err {
+  color: var(--loss);
+}
+
+footer {
+  font-size: 0.75rem;
+  color: var(--ink-3);
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding-top: 0.5rem;
+}

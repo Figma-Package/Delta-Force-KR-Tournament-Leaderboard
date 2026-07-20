@@ -1,72 +1,57 @@
-import { TIER_COUNT } from '../lib/defaultData'
-import Select from './Select'
-import { MoveMark, SearchIcon } from './icons'
+import { MOVE, VIEW } from '../config/constants'
+import { MOVE_OPTIONS, TIER_OPTIONS, toSeasonOptions } from '../lib/filters'
+import { MoveMark, SearchIcon, Select } from './ui'
 
-const MOVE_OPTIONS = [
-  { value: 'all', label: '승격 + 강등' },
-  { value: 'up', label: '승격만' },
-  { value: 'down', label: '강등만' },
-]
-
-const TIER_OPTIONS = [
-  { value: 'all', label: '전체 티어' },
-  ...Array.from({ length: TIER_COUNT }, (_, t) => ({
-    value: String(t),
-    label: `${t + 1}티어`,
-  })),
-]
-
+/**
+ * 시즌 선택 · 필터 · 요약 · 검색을 담는 줄.
+ *
+ * 필터를 filters 객체와 setFilter 하나로 받으므로, 필터가 늘어도
+ * 이 컴포넌트의 프롭 목록은 그대로입니다.
+ */
 export default function TopBar({
   view,
   seasons,
   seasonId,
   onSeasonChange,
-  tierFilter,
-  onTierChange,
-  moveFilter,
-  onMoveChange,
-  query,
-  onQueryChange,
+  filters,
+  setFilter,
   standings,
   searchRef,
 }) {
-  const seasonOptions = seasons.map((s) => ({
-    value: s.id,
-    label: s.label ? `${s.id} · ${s.label}` : s.id,
-  }))
+  const isMoves = view === VIEW.MOVES
 
   return (
     <div className="topbar">
       <Select
         ariaLabel="시즌 선택"
         value={seasonId}
-        options={seasonOptions}
+        options={toSeasonOptions(seasons)}
         onChange={onSeasonChange}
       />
 
       {/* 이동 대상 화면에서는 티어보다 승격·강등 구분이 먼저 필요합니다. */}
-      {view === 'moves' ? (
+      {isMoves ? (
         <Select
           ariaLabel="이동 구분"
-          value={moveFilter}
+          value={filters.move}
           options={MOVE_OPTIONS}
-          onChange={onMoveChange}
+          onChange={(v) => setFilter('move', v)}
         />
       ) : (
         <Select
           ariaLabel="티어 필터"
-          value={tierFilter}
+          value={filters.tier}
           options={TIER_OPTIONS}
-          onChange={onTierChange}
+          onChange={(v) => setFilter('tier', v)}
         />
       )}
 
       <div className="tallies">
         <span className="tally up">
-          <MoveMark move="up" /> 승격 <b>{standings.totals.promoted}</b>명
+          <MoveMark move={MOVE.UP} /> 승격 <b>{standings.totals.promoted}</b>명
         </span>
         <span className="tally down">
-          <MoveMark move="down" /> 강등 <b>{standings.totals.relegated}</b>명
+          <MoveMark move={MOVE.DOWN} /> 강등 <b>{standings.totals.relegated}</b>명
         </span>
         <span className="tally">
           선수 <b>{standings.players.length}</b>명 · {standings.teamCount}팀
@@ -80,8 +65,8 @@ export default function TopBar({
           type="search"
           placeholder="선수 이름 검색"
           aria-label="선수 이름 검색"
-          value={query}
-          onChange={(e) => onQueryChange(e.target.value)}
+          value={filters.query}
+          onChange={(e) => setFilter('query', e.target.value)}
         />
       </div>
     </div>
