@@ -4,7 +4,7 @@ import { buildStandings, byScore, KD_WEIGHT, ratio, summarize, TEAM_RANK_WEIGHT 
 export const seasonId = (n) => `S${String(n).padStart(2, '0')}`
 
 /** 서버의 선수별 결과를 대회별 팀 묶음으로 바꿉니다. 모양은 data/seasons.json의 대회와 같습니다. */
-export function toTournaments({ roster, results }) {
+export function toTournaments({ roster, results, tournaments = [] }) {
   const startTier = new Map(roster.map((p) => [p.name, p.tier]))
   const count = Math.max(1, ...results.map((r) => r.n))
 
@@ -15,7 +15,8 @@ export function toTournaments({ roster, results }) {
       if (!teams.has(r.team)) teams.set(r.team, { name: r.team, rank: r.teamRank, players: [] })
       teams.get(r.team).players.push([r.name, r.kills, r.deaths, startTier.get(r.name)])
     }
-    return { label: `${i + 1}회 대회`, teams: [...teams.values()], records }
+    const info = tournaments.find((t) => t.n === i + 1)
+    return { label: `${i + 1}회 대회`, ...info, teams: [...teams.values()], records }
   })
 }
 
@@ -127,4 +128,49 @@ export function playerHistory(seasons, name) {
       },
     ]
   })
+}
+
+/** 등록만 하고 아직 결과가 없는 대회. */
+export function upcomingOf({ results, tournaments = [] }) {
+  const played = Math.max(0, ...results.map((r) => r.n))
+  return tournaments.filter((t) => t.n > played).sort((a, b) => a.n - b.n)
+}
+
+/** 팀별 성적. 그 대회 하나만 셉니다. */
+export function teamStats(season) {
+  return season.teams
+    .map(({ name, rank, players }) => {
+      const sum = (at) => players.reduce((total, p) => total + p[at], 0)
+      const best = players.reduce((a, b) => (ratio(b[1], b[2]) > ratio(a[1], a[2]) ? b : a))
+      return {
+        name,
+        rank,
+        kills: sum(1),
+        deaths: sum(2),
+        kd: ratio(sum(1), sum(2)),
+        best: best[0],
+        members: players.map((p) => p[0]),
+      }
+    })
+    .sort((a, b) => a.rank - b.rank)
+}
+
+/** 순위나 승격·강등을 틀어지게 하는 빠진 입력을 찾습니다. */
+export function findIssues(season) {
+  if (season.teams.length === 0) return [`${season.label} 결과가 아직 없습니다.`]
+
+  const ranks = season.teams.map((t) => t.rank)
+  const missing = Array.from({ length: Math.max(...ranks) }, (_, i) => i + 1).filter(
+    (rank) => !ranks.includes(rank)
+  )
+  return [
+    ...season.teams
+      .filter((t) => t.players.length !== TIER_COUNT)
+      .map((t) => `${t.name} 선수가 ${TIER_COUNT}명이 아니라 ${t.players.length}명입니다.`),
+    ...(missing.length ? [`${missing.join(', ')}등 팀이 비어 있습니다.`] : []),
+    ...(season.standings.promote === 0 && season.promote !== 0
+      ? ['티어마다 2명 이상이어야 승격·강등이 계산됩니다.']
+      : []),
+    ...(season.heldOn ? [] : ['대회 날짜가 없습니다.']),
+  ]
 }

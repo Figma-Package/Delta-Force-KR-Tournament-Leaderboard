@@ -14,7 +14,10 @@ export const DEFAULT_PROMOTE = 2
 /** 화면 갈래. 헤더 메뉴가 이 값을 바꿉니다. */
 export const VIEW = {
   SEARCH: 'search',
+  MATCHES: 'matches',
+  DATA: 'data',
   MOVES: 'moves',
+  NEWS: 'news',
 }
 
 /** 한 번에 건너뛸 수 있는 티어 수. 2단 승급·강등의 "2"입니다. */

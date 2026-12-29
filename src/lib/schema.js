@@ -90,3 +90,53 @@ export function checkEntry(entry) {
   const n = repeated(entry.results.map((r) => r.n))
   return n ? `${n}회 대회를 두 번 입력했습니다.` : null
 }
+
+/** 대회 하나의 결과 전체. {n, teams: [{name, rank, players: [{name, tier, kills, deaths}]}]} */
+export function checkRound(round) {
+  if (!Array.isArray(round?.teams) || round.teams.length === 0)
+    return '팀을 하나 이상 입력해 주세요.'
+
+  for (const team of round.teams) {
+    if (!isName(team?.name)) return '팀 이름을 입력해 주세요.'
+    if (!Array.isArray(team.players) || team.players.length === 0)
+      return `${team.name}의 선수를 한 명 이상 입력해 주세요.`
+    for (const p of team.players) {
+      const result = { ...p, n: round.n, team: team.name, teamRank: team.rank }
+      const problem = checkEntry({ name: p?.name, tier: p?.tier, results: [result] })
+      if (problem) return `${team.name}: ${problem}`
+    }
+  }
+  const team = repeated(round.teams.map((t) => t.name))
+  if (team) return `${team}을(를) 두 번 입력했습니다.`
+  const rank = repeated(round.teams.map((t) => t.rank))
+  if (rank) return `${rank}등 팀이 둘 이상입니다.`
+  const player = repeated(round.teams.flatMap((t) => t.players.map((p) => p.name)))
+  return player ? `${player} 선수를 두 번 입력했습니다.` : null
+}
+
+export const MAX_PROMOTE = 5
+
+/** 대회 정보. {n, label, heldOn: 'YYYY-MM-DD' | null, promote, video: 'https://…' | null} */
+export function checkTournament(t) {
+  if (!Number.isInteger(t?.n) || t.n < 1) return '대회를 골라 주세요.'
+  if (!isName(t.label)) return '대회 이름을 입력해 주세요.'
+  if (t.heldOn !== null && !(/^\d{4}-\d{2}-\d{2}$/.test(t.heldOn) && Date.parse(t.heldOn)))
+    return '날짜를 확인해 주세요.'
+  if (!Number.isInteger(t.promote) || t.promote < 0 || t.promote > MAX_PROMOTE)
+    return `승격·강등 인원은 0~${MAX_PROMOTE}명이어야 합니다.`
+  // 공개 화면의 링크가 되므로 javascript: 같은 주소를 막습니다.
+  if (
+    t.video !== null &&
+    !(isStr(t.video) && t.video.length <= 500 && /^https:\/\/\S+$/.test(t.video))
+  )
+    return '다시보기 주소는 https://로 시작해야 합니다.'
+  return null
+}
+
+export function checkNotice(notice) {
+  if (!isStr(notice?.title?.trim?.()) || notice.title.length > 100)
+    return '제목을 100자 안으로 입력해 주세요.'
+  if (!isStr(notice.body?.trim?.()) || notice.body.length > 5000)
+    return '내용을 5000자 안으로 입력해 주세요.'
+  return null
+}

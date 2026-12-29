@@ -1,16 +1,14 @@
-import { useRef, useState } from 'react'
+import { useRef } from 'react'
 import { VIEW } from '../../config/constants'
 import { usePlayerFilters } from '../../hooks/usePlayerFilters'
 import { useRankFlip } from '../../hooks/useRankFlip'
 import { TIER_OPTIONS } from '../../lib/filters'
 import { f1, f2, killDeath } from '../../lib/format'
 import TierBadge from '../TierBadge'
-import { Avatar, Dialog, SearchIcon, Select, TrophyIcon } from '../ui'
-import PlayerForm from './PlayerForm'
+import { SearchIcon, Select, TrophyIcon } from '../ui'
 
-export default function Players({ season, seasons, players, run, onOpen }) {
+export default function Players({ season, players, onOpen }) {
   const { filters, setFilter, visible } = usePlayerFilters(players, VIEW.SEARCH)
-  const [adding, setAdding] = useState(false)
   const bodyRef = useRef(null)
   useRankFlip(bodyRef, visible)
 
@@ -33,9 +31,6 @@ export default function Players({ season, seasons, players, run, onOpen }) {
           options={TIER_OPTIONS}
           onChange={(v) => setFilter('tier', v)}
         />
-        <button type="button" className="btn primary" onClick={() => setAdding(true)}>
-          선수 등록
-        </button>
       </div>
 
       <div className="board">
@@ -59,7 +54,6 @@ export default function Players({ season, seasons, players, run, onOpen }) {
                   <td className="rank num">{p.rank}</td>
                   <td>
                     <span className="player">
-                      <Avatar name={p.name} tier={p.nextTier} />
                       <button type="button" className="pname">
                         {p.name}
                       </button>
@@ -91,12 +85,6 @@ export default function Players({ season, seasons, players, run, onOpen }) {
           </p>
         )}
       </div>
-
-      {adding && (
-        <Dialog side title="선수 등록" onClose={() => setAdding(false)}>
-          <PlayerForm seasons={seasons} run={run} onSaved={() => setAdding(false)} />
-        </Dialog>
-      )}
     </>
   )
 }

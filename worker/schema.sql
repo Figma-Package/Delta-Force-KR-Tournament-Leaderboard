@@ -15,3 +15,24 @@ CREATE TABLE IF NOT EXISTS results (
 );
 CREATE TABLE IF NOT EXISTS login_failures (ip TEXT NOT NULL, at INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS login_failures_ip ON login_failures (ip, at);
+-- 대회 정보. 결과보다 먼저 등록하면 예정된 대회가 됩니다. held_on은 YYYY-MM-DD입니다.
+CREATE TABLE IF NOT EXISTS tournaments (
+  n INTEGER PRIMARY KEY,
+  label TEXT NOT NULL,
+  held_on TEXT,
+  promote INTEGER NOT NULL,
+  video TEXT
+);
+CREATE TABLE IF NOT EXISTS notices (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  title TEXT NOT NULL,
+  body TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);
+-- before는 그 변경 직전의 전체 데이터(JSON)입니다. 되돌리기가 씁니다.
+CREATE TABLE IF NOT EXISTS logs (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  at INTEGER NOT NULL,
+  action TEXT NOT NULL,
+  before TEXT NOT NULL
+);

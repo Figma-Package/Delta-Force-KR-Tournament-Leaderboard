@@ -1,6 +1,6 @@
 /* ==========================================================================
    델타포스 디시 티어리그 — 스타일 진입점
-   요청에 따라 다크 단일 테마로 확정합니다(라이트 대응 없음).
+   공개 화면은 오로라 바탕에 밝은 표, 관리자 화면은 흰 작업 화면입니다.
 
    순서가 곧 우선순위입니다. 토큰 → 기초 → 레이아웃 → 부품 순으로 읽어 내려갑니다.
    컴포넌트를 추가할 때는 파일을 하나 만들고 여기에 한 줄 더합니다.
@@ -22,5 +22,6 @@
 @import './components/topbar.css';
 @import './components/leaderboard.css';
 @import './components/next-season.css';
+@import './components/events.css';
 @import './components/player.css';
 @import './components/admin.css';

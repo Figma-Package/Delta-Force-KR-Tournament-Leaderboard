@@ -96,8 +96,8 @@
   gap: 0.5rem;
   padding: 0.5rem 0.875rem;
   font-weight: 700;
-  color: #1c1403;
-  background: var(--gold);
+  color: var(--on-gilt);
+  background: var(--gilt);
   clip-path: polygon(0 0, calc(100% - 0.625rem) 0, 100% 0.625rem, 100% 100%, 0 100%);
 }
 

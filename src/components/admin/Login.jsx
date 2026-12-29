@@ -24,9 +24,12 @@ export default function Login({ onLogin }) {
 
   return (
     <main className="loginstage">
+      <div className="loginart" aria-hidden="true" />
       <form className="login" onSubmit={submit}>
-        <Logo size={40} />
-        <h1>대회 리그 관리자</h1>
+        <div className="loginhead">
+          <Logo size={40} />
+          <h1>관리자 로그인</h1>
+        </div>
         <label className="field">
           아이디
           <input name="id" autoComplete="username" autoCapitalize="none" required autoFocus />
@@ -51,8 +54,8 @@ export default function Login({ onLogin }) {
         <button className="btn primary" disabled={busy}>
           {busy ? '확인 중' : '로그인'}
         </button>
+        <a href="../">랭킹보드로 돌아가기</a>
       </form>
-      <a href="../">랭킹보드로 돌아가기</a>
     </main>
   )
 }

@@ -34,7 +34,21 @@ function TierCell({ p }) {
   )
 }
 
-function Row({ p, won, onOpen }) {
+/** 지난 대회보다 순위가 몇 칸 움직였는지. 첫 대회나 그대로인 선수는 비웁니다. */
+function RankChange({ p }) {
+  const by = p.previousRank === null ? 0 : p.previousRank - p.rank
+  if (by === 0) return null
+  const move = by > 0 ? MOVE.UP : MOVE.DOWN
+  return (
+    <span className={clsx('rankchange', move)}>
+      <MoveMark move={move} />
+      {Math.abs(by)}
+      <span className="sr">{by > 0 ? '계단 상승' : '계단 하락'}</span>
+    </span>
+  )
+}
+
+function Row({ p, won, topScore, onOpen }) {
   return (
     <tr
       className={`is-${p.move}`}
@@ -42,7 +56,10 @@ function Row({ p, won, onOpen }) {
       data-rank={p.rank}
       onClick={() => onOpen(p.name)}
     >
-      <td className={clsx('rank num', p.rank <= TOP_RANK && 'top')}>{p.rank}</td>
+      <td className={clsx('rank num', p.rank <= TOP_RANK && 'top')}>
+        {p.rank}
+        <RankChange p={p} />
+      </td>
       <td>
         <div className="player">
           <Avatar name={p.name} tier={p.nextTier} />
@@ -60,7 +77,11 @@ function Row({ p, won, onOpen }) {
       <td>
         <TierCell p={p} />
       </td>
-      <td className="score num">{f1(p.score)}</td>
+      <td className="score num">
+        {f1(p.score)}
+        {/* 1위 점수를 가득 찬 길이로 둔 막대 */}
+        <span className="scorebar" style={{ '--fill': topScore > 0 ? p.score / topScore : 0 }} />
+      </td>
       <td className="c kd num" title={`${p.kills}킬 ${p.deaths}데스`}>
         <span className="k">{p.kills}</span>
         <span className="slash">/</span>
@@ -77,7 +98,7 @@ function Row({ p, won, onOpen }) {
   )
 }
 
-export default function Leaderboard({ players, winner, onOpen }) {
+export default function Leaderboard({ players, topScore, winner, onOpen }) {
   const bodyRef = useRef(null)
   useRankFlip(bodyRef, players)
 
@@ -96,7 +117,13 @@ export default function Leaderboard({ players, winner, onOpen }) {
           </thead>
           <tbody ref={bodyRef}>
             {players.map((p) => (
-              <Row key={p.name} p={p} won={winner.includes(p.name)} onOpen={onOpen} />
+              <Row
+                key={p.name}
+                p={p}
+                topScore={topScore}
+                won={winner.includes(p.name)}
+                onOpen={onOpen}
+              />
             ))}
           </tbody>
         </table>

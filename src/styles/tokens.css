@@ -1,34 +1,37 @@
 /* 색과 서체의 단일 출처. 값을 바꾸려면 여기만 고칩니다. */
 
 :root {
-  --bg: #080c0b;
-  --panel: #101615;
-  --panel-2: #17201e;
-  --head: #1d2826;
-  --line: #25312e;
-  --line-soft: #1b2422;
-  --field-line: #5f716b;
+  /* 바탕은 오로라가 비치는 짙은 청록, 그 위 표와 카드는 아래의 밝은 종이색입니다. */
+  --bg: #1b333b;
+  --panel: #213e47;
+  --panel-2: #2b4a53;
+  --head: #38595f;
+  --line: #56757a;
+  --line-soft: #35545b;
+  --field-line: #8fa8a8;
 
-  --ink: #e8f0ed;
-  --ink-2: #a5b5af;
-  --ink-3: #82938d;
+  --ink: #f6f7f2;
+  --ink-2: #d3dedb;
+  --ink-3: #b2c3c1;
 
-  /* 게임 로고의 녹색. 1위, 선택, 주요 버튼에만 씁니다. */
-  --accent: #0ff796;
-  --on-accent: #03150d;
+  /* 녹색은 고른 것, 금색은 제목과 1위에 씁니다. */
+  --accent: #3bd694;
+  --on-accent: #06231a;
+  --gold: #ecce74;
+  --gilt: linear-gradient(100deg, #f1d679, #c9a75e 45%, #b8975a);
+  --on-gilt: #1a2322;
 
-  --gold: #f0c04a;
-  --up: #3fd693;
-  --down: #f07a70;
+  --up: #63e6ab;
+  --down: #ffb0a3;
 
-  /* 2단 이동. 같은 계열에서 더 밝게 잡아 일반 이동과 구분합니다. */
-  --up-2: #0ff796;
-  --down-2: #ff9a8c;
+  /* 2단 이동. 같은 계열에서 더 세게 잡아 일반 이동과 구분합니다. */
+  --up-2: #63e6ab;
+  --down-2: #ffb0a3;
 
   /* 티어 색. constants.js의 티어 인덱스(0 = 1티어)와 짝을 맞춥니다. */
-  --tier-0: #f0c04a;
-  --tier-1: #9db4e0;
-  --tier-2: #c08d68;
+  --tier-0: #ecce74;
+  --tier-1: #b9cbe8;
+  --tier-2: #d8a57f;
 
   --sans:
     'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Segoe UI',
@@ -37,8 +40,38 @@
   --display: 'Chakra Petch', var(--sans);
 
   /* 되풀이되는 값들 */
-  --radius: 4px;
-  --radius-s: 3px;
+  --radius: 0px;
+  --radius-s: 0px;
   --speed: 0.16s;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* 바탕 위에 놓이는 밝은 면. 관리자 화면은 admin.css의 색을 그대로 씁니다. */
+body:not(.admin) :is(.board, .dialog, .tiercard, .match, .place, .siteheader) {
+  --bg: #f6f3ea;
+  --panel: #eff0eb;
+  --panel-2: #e1e4e0;
+  --head: #d3d9d5;
+  --line: #bcc6c2;
+  --line-soft: #d3d9d5;
+  --field-line: #7c8d8b;
+
+  --ink: #14262b;
+  --ink-2: #3b5055;
+  --ink-3: #50656a;
+
+  --accent: #0a6e4a;
+  --on-accent: #fff;
+  --gold: #7d560c;
+
+  --up: #0a6e4a;
+  --down: #a92f1e;
+  --up-2: #0a6e4a;
+  --down-2: #a92f1e;
+
+  --tier-0: #b98a17;
+  --tier-1: #5f7fae;
+  --tier-2: #a4683f;
+
+  color: var(--ink);
 }

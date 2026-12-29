@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import { MOVE } from '../config/constants'
 import BASE from '../data/seasons.json'
-import { buildLeague, playerHistory, toTournaments } from './league'
+import {
+  buildLeague,
+  findIssues,
+  playerHistory,
+  teamStats,
+  toTournaments,
+  upcomingOf,
+} from './league'
 import { checkEntry } from './schema'
 import { buildStandings } from './scoring'
 
@@ -122,9 +129,41 @@ describe('toTournaments', () => {
     expect(find(second, '에이전트햄부기').tier).toBe(0)
   })
 
+  it('대회 정보를 붙이고, 결과가 없는 대회는 예정으로 나눕니다', () => {
+    const cup = (n) => ({ n, label: `${n}번째 컵`, heldOn: null, promote: 0, video: null })
+    const rows = {
+      roster: [{ name: '가', tier: 0 }],
+      results: [row(1, '가', '갑', 1, 4, 2)],
+      tournaments: [cup(2), cup(1)],
+    }
+    expect(toTournaments(rows)).toMatchObject([{ label: '1번째 컵', promote: 0 }])
+    expect(upcomingOf(rows)).toEqual([cup(2)])
+  })
+
   it('결과가 하나도 없어도 빈 1회 대회를 그립니다', () => {
     const [season] = buildLeague(toTournaments({ roster: [], results: [] }))
     expect(season.standings.players).toEqual([])
+  })
+})
+
+describe('대회 점검과 팀 성적', () => {
+  it('빠진 입력을 알려 줍니다', () => {
+    const [season] = buildLeague([{ ...FIRST, heldOn: '2026-12-01' }])
+    expect(findIssues(season)).toEqual([])
+    const teams = FIRST.teams.filter((t) => t.rank !== 2)
+    teams[0] = { ...teams[0], players: teams[0].players.slice(0, 2) }
+    const issues = findIssues(buildLeague([{ ...FIRST, teams }])[0]).join(' ')
+    for (const word of ['2명입니다', '2등 팀', '날짜']) expect(issues).toMatch(word)
+  })
+
+  it('팀의 킬·데스를 더해 등수 순으로 세웁니다', () => {
+    const [season] = buildLeague([SECOND])
+    expect(teamStats(season)[0]).toMatchObject({
+      name: '가팀',
+      kills: 49,
+      deaths: 13,
+      best: '창근',
+    })
   })
 })
 

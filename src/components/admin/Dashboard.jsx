@@ -1,11 +1,13 @@
 import { f1, f2, killDeath } from '../../lib/format'
+import { findIssues } from '../../lib/league'
 import { TrophyIcon } from '../ui'
 
 const RECENT = 8
 const TOP = 5
 
-export default function Dashboard({ season, standings, onOpen }) {
+export default function Dashboard({ season, standings, onOpen, onFix }) {
   const { players, totals } = standings
+  const issues = findIssues(season)
   const recent = season.records.slice(-RECENT).reverse()
   const stats = [
     ['선수', players.length],
@@ -16,6 +18,21 @@ export default function Dashboard({ season, standings, onOpen }) {
 
   return (
     <div className="dash">
+      {issues.length > 0 && (
+        <section className="panel round todo">
+          <div>
+            <h2>확인할 것</h2>
+            <ul className="issues">
+              {issues.map((text) => (
+                <li key={text}>{text}</li>
+              ))}
+            </ul>
+          </div>
+          <button type="button" className="btn" onClick={onFix}>
+            대회로 이동
+          </button>
+        </section>
+      )}
       <section className="winnercard">
         <h2>
           <TrophyIcon size={20} /> 우승 분대
@@ -59,7 +76,7 @@ export default function Dashboard({ season, standings, onOpen }) {
       <section className="panel">
         <h2>최근 저장한 결과</h2>
         {recent.length === 0 ? (
-          <p className="hint">선수목록에서 선수를 등록하면 여기에 표시됩니다.</p>
+          <p className="hint">대회 결과를 입력하면 여기에 표시됩니다.</p>
         ) : (
           <ul className="rows">
             {recent.map((r) => (

@@ -65,13 +65,11 @@ export const MOVE_OPTIONS = [
   { value: FILTER_JUMP, label: '2단 이동만' },
 ]
 
-export const TIER_OPTIONS = [
-  { value: FILTER_ALL, label: '전체 티어' },
-  ...Array.from({ length: TIER_COUNT }, (_, t) => ({
-    value: String(t),
-    label: `${t + 1}티어`,
-  })),
-]
+export const TIERS = Array.from({ length: TIER_COUNT }, (_, t) => ({
+  value: String(t),
+  label: `${t + 1}티어`,
+}))
+export const TIER_OPTIONS = [{ value: FILTER_ALL, label: '전체 티어' }, ...TIERS]
 
 export const toSeasonOptions = (seasons) =>
   seasons.map((s) => ({

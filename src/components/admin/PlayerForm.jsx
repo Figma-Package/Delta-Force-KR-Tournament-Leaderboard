@@ -1,16 +1,13 @@
 import { useId, useState } from 'react'
 import { TIER_COUNT } from '../../config/constants'
 import { addPlayer, updatePlayer } from '../../lib/api'
+import { TIERS } from '../../lib/filters'
 import { f2 } from '../../lib/format'
 import { playerHistory } from '../../lib/league'
 import { checkEntry } from '../../lib/schema'
 import { ratio } from '../../lib/scoring'
 import { Select } from '../ui'
 
-const TIERS = Array.from({ length: TIER_COUNT }, (_, t) => ({
-  value: String(t),
-  label: `${t + 1}티어`,
-}))
 const NUMBERS = [
   { key: 'teamRank', label: '팀 등수', min: 1, max: 99 },
   { key: 'kills', label: '킬', min: 0, max: 999 },
@@ -27,7 +24,7 @@ function nextRound(rows, latest) {
 
 const blank = (n) => ({ n, team: '', teamRank: '', kills: '', deaths: '' })
 
-/** 선수 이름과 대회별 결과. player가 있으면 그 선수의 결과를 고칩니다. */
+/** 선수 이름과 대회별 결과. player가 있으면 그 선수를 고칩니다. onSaved는 저장된 이름을 받습니다. */
 export default function PlayerForm({ seasons, player, run, onSaved }) {
   const listId = useId()
   const latest = seasons.length
@@ -69,6 +66,7 @@ export default function PlayerForm({ seasons, player, run, onSaved }) {
     e.preventDefault()
     const entry = {
       name: name.trim(),
+      ...(player && { from: player.name }),
       tier: Number(tier),
       results: rows.map((r) => ({
         n: r.n,
@@ -85,25 +83,23 @@ export default function PlayerForm({ seasons, player, run, onSaved }) {
     const problem = await run((auth) => (player ? updatePlayer : addPlayer)(auth, entry))
     setBusy(false)
     if (problem) setError(problem)
-    else onSaved()
+    else onSaved(entry.name)
   }
 
   return (
     <form className="stack" onSubmit={submit}>
       <div className="pair">
-        {!player && (
-          <label className="field">
-            선수 이름
-            <input
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              maxLength="50"
-              autoComplete="off"
-              required
-              autoFocus
-            />
-          </label>
-        )}
+        <label className="field">
+          선수 이름
+          <input
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            maxLength="50"
+            autoComplete="off"
+            required
+            autoFocus={!player}
+          />
+        </label>
         <div className="field">
           첫 참가 티어
           <Select ariaLabel="첫 참가 티어" value={tier} options={TIERS} onChange={setTier} />

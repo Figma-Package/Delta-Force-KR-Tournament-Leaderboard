@@ -1,4 +1,4 @@
-/* 승격·강등을 적용한 뒤의 티어별 로스터. 티어마다 다른 전장을 머리에 둡니다. */
+/* 승격·강등을 적용한 뒤의 티어별 로스터.  */
 
 .next {
   display: grid;
@@ -7,9 +7,7 @@
   gap: 0.75rem;
 }
 .tiercard {
-  background: color-mix(in srgb, var(--panel) 92%, transparent);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
+  background: rgb(236 238 233 / 0.96);
   overflow: hidden;
   animation: rise 0.5s var(--ease-out) both;
 }
@@ -23,22 +21,14 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  min-height: 6.5rem;
-  padding: 3.75rem 1rem 0.75rem;
-  font-size: 1.25rem;
+  padding: 0.625rem 1.25rem;
+  font-size: 1.125rem;
   font-weight: 700;
-  background:
-    linear-gradient(to top, var(--panel) 5%, rgb(16 22 21 / 0.15)),
-    var(--art) center / cover;
+  color: var(--on-gilt);
+  background: var(--gilt);
 }
-.tiercard.t0 {
-  --art: url('../../assets/tier-1.webp');
-}
-.tiercard.t1 {
-  --art: url('../../assets/tier-2.webp');
-}
-.tiercard.t2 {
-  --art: url('../../assets/tier-3.webp');
+.tiercard h3 .tierdot {
+  background: currentColor;
 }
 .next ul {
   list-style: none;

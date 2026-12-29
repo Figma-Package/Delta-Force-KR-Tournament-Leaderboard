@@ -5,7 +5,7 @@ import { Dialog } from '../ui'
 import PlayerForm from './PlayerForm'
 
 /** player는 언제나 최신 대회까지 누적한 값입니다. */
-export default function PlayerDetail({ player, seasons, run, onClose }) {
+export default function PlayerDetail({ player, seasons, run, onRename, onClose }) {
   const [busy, setBusy] = useState(false)
   // 저장 전 순위를 들고 있다가, 다시 계산된 순위와 나란히 보여줍니다.
   const [before, setBefore] = useState(null)
@@ -25,7 +25,7 @@ export default function PlayerDetail({ player, seasons, run, onClose }) {
       <PlayerStats player={player} seasons={seasons} />
 
       <section>
-        <h3>대회 결과 수정</h3>
+        <h3>선수 수정</h3>
         <PlayerForm
           seasons={seasons}
           player={player}
@@ -33,7 +33,7 @@ export default function PlayerDetail({ player, seasons, run, onClose }) {
             setBefore(null)
             return run(action)
           }}
-          onSaved={() => setBefore(player.rank)}
+          onSaved={(name) => (name === player.name ? setBefore(player.rank) : onRename(name))}
         />
         <p className="notice" role="status">
           {before !== null &&

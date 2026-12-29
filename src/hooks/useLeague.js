@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import BASE from '../data/seasons.json'
 import { fetchLeague } from '../lib/api'
-import { buildLeague, toTournaments } from '../lib/league'
+import { buildLeague, toTournaments, upcomingOf } from '../lib/league'
 import { validate } from '../lib/schema'
 import { decode, encode } from '../lib/urlCodec'
 
@@ -22,19 +22,28 @@ function readSnapshot() {
   }
 }
 
+const EMPTY = { tournaments: null, upcoming: [], notices: [], error: null }
+
 /** 공개 화면의 데이터. 탭으로 돌아올 때마다 새로 읽어 순위를 최신으로 맞춥니다. */
 export function useLeague() {
   const [snapshot, setSnapshot] = useState(readSnapshot)
-  const [remote, setRemote] = useState({ tournaments: null, error: null })
+  const [remote, setRemote] = useState(EMPTY)
 
   useEffect(() => {
     const onHash = () => setSnapshot(readSnapshot())
     const load = () => {
       if (document.hidden) return
       fetchLeague().then(
-        (rows) => setRemote({ tournaments: toTournaments(rows), error: null }),
+        (rows) =>
+          setRemote({
+            tournaments: toTournaments(rows),
+            upcoming: upcomingOf(rows),
+            notices: rows.notices ?? [],
+            error: null,
+          }),
         () =>
           setRemote((prev) => ({
+            ...prev,
             tournaments: prev.tournaments ?? BASE.seasons,
             error: '최신 전적을 불러오지 못했습니다. 새로고침해 주세요.',
           }))
@@ -55,6 +64,8 @@ export function useLeague() {
   )
   return {
     seasons,
+    upcoming: remote.upcoming,
+    notices: remote.notices,
     error: snapshot.error ?? remote.error,
     isSnapshot: snapshot.data !== null,
     loading: snapshot.data === null && remote.tournaments === null,

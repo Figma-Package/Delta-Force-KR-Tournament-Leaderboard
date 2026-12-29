@@ -95,7 +95,11 @@ npm run test       # Vitest (점수 계산·URL 인코딩)
 주소는 `https://tuki-dev-ops.github.io/Delta-Force-Dcinside/admin/` 입니다. 공개 화면에는 링크가 없습니다.
 
 - **대시보드**: 우승 분대, 리그 요약, 상위 5명, 최근 저장한 결과
-- **선수목록**: 검색, 티어 필터, 선수 등록. 선수를 누르면 스탯과 대회 기록이 열리고 결과를 고치거나 선수를 지웁니다.
+  빠진 팀·선수·날짜가 있으면 "확인할 것"에 나옵니다.
+- **선수목록**: 검색, 티어 필터, 선수 등록. 선수를 누르면 스탯과 대회 기록이 열리고 이름과 결과를 고치거나 선수를 지웁니다.
+- **대회**: 다음 대회 일정 등록, 이름·날짜·승격 인원·다시보기 주소, 팀 단위 결과 일괄 입력. 삭제는 마지막 대회만 됩니다.
+- **소식**: 공개 화면의 소식 메뉴에 올릴 글
+- **변경 기록**: 최근 변경 100건과 되돌리기, 엑셀용 CSV와 전체 백업(JSON) 내려받기
 
 선수를 등록할 때 이름과 첫 참가 티어, 그리고 대회마다 팀 이름·팀 등수·킬·데스를 입력합니다.
 저장하는 즉시 점수·통합 순위·승격·강등이 다시 계산됩니다. 방문자는 새로고침하거나 탭으로 돌아올 때 새 순위를 봅니다.
@@ -107,13 +111,13 @@ npm run test       # Vitest (점수 계산·URL 인코딩)
 
 ## 서버
 
-선수(`roster`)와 대회 결과(`results`)는 Cloudflare Worker와 D1([`worker/`](worker/))에 저장됩니다.
+선수(`roster`), 대회 결과(`results`), 대회 정보(`tournaments`), 소식(`notices`), 변경 기록(`logs`)은 Cloudflare Worker와 D1([`worker/`](worker/))에 저장됩니다.
 
 비밀번호는 Worker의 `ADMIN` 시크릿(`아이디:비밀번호`, 아이디는 소문자)에만 있습니다. 15분에 10번 틀리면 그 IP를 잠급니다.
 
 ```bash
 cd worker
-# 처음 한 번: 표를 만들고 1회 대회를 넣습니다
+# 처음 한 번: 표를 만들고 1회 대회를 넣습니다. schema.sql은 없는 표만 만들므로 표가 늘었을 때 다시 실행해도 됩니다
 npx wrangler d1 execute delta-force-league --remote --file schema.sql
 npx wrangler d1 execute delta-force-league --remote --file seed.sql
 
@@ -151,8 +155,8 @@ src/
   hooks/usePlayerFilters.js    필터 상태 한 덩어리 + 걸러진 목록
 
   components/ui/            도메인을 모르는 재사용 부품 (Select · Avatar · Logo · icons)
-  components/               Hero · SiteHeader · TopBar · Leaderboard · NextSeason · TierBadge
-  components/admin/         Login · Dashboard · Players · PlayerDetail · PlayerForm
+  components/               Hero · SiteHeader · TopBar · Leaderboard · Matches · DataBoard · NextSeason · News · TierBadge
+  components/admin/         Login · Dashboard · Players · PlayerDetail · PlayerForm · Tournaments · RoundForm · Notices · History
   components/fx/            첫 방문 3D 스플래시, 첫 화면 불티 (three)
   styles/                   tokens → base → layout → components/*.css 순으로 읽힘
 artifact/                   claude.ai 아티팩트 게시용 단일 HTML (구버전 디자인, 앱과 별개)
@@ -169,8 +173,7 @@ artifact/                   claude.ai 아티팩트 게시용 단일 HTML (구버
 | 화면 갈래 추가 | `config/constants.js`의 `VIEW` + `SiteHeader`의 `NAV_ITEMS`             |
 | 색·서체 변경   | `styles/tokens.css`                                                     |
 
-화면은 전적 검색 사이트 계열의 다크 리더보드 한 장입니다. 시즌·티어 드롭다운과 이름 검색으로 걸러 보고,
-행 왼쪽 색 띠와 맨 오른쪽 칸이 이동 방향을 나타냅니다.
+공개 화면은 랭킹, 대회, 데이터, 승격·강등, 소식 다섯 메뉴입니다. 구성과 색은 Delta Force Invitational 공식 사이트를 참고했습니다.
 
 **티어 칸은 승격·강등이 적용된 결과를 보여줍니다.** 움직인 선수는 `1티어 ←2티어`처럼 원래 티어를 함께 답니다.
 티어 필터도 적용 후 기준입니다.
@@ -182,7 +185,7 @@ artifact/                   claude.ai 아티팩트 게시용 단일 HTML (구버
 
 ### 이미지
 
-`src/assets`의 전장 이미지는 Steam 상점의 Delta Force 공식 이미지입니다. 권리는 Tencent, TiMi Studio Group, Team Jade에 있습니다.
+`src/assets`의 전장 이미지는 Steam 상점과 [Delta Force Invitational 사이트](https://df.qq.com/dfi/)의 공식 이미지를 잘라 쓴 것입니다. 권리는 Tencent, TiMi Studio Group, Team Jade에 있습니다.
 
 ## 배포
 

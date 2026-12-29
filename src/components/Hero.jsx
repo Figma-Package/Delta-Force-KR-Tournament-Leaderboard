@@ -1,4 +1,4 @@
-import { f1, f2 } from '../lib/format'
+import { f1, f2, killDeath } from '../lib/format'
 import TierBadge from './TierBadge'
 import { Avatar } from './ui'
 
@@ -21,13 +21,17 @@ export default function Hero({ standings, onOpen }) {
               {p.team} <TierBadge tier={p.nextTier} />
             </span>
             <dl>
-              <div>
+              <div className="placescore">
                 <dt>점수</dt>
                 <dd>{f1(p.score)}</dd>
               </div>
               <div>
                 <dt>K/D</dt>
                 <dd>{f2(p.kd)}</dd>
+              </div>
+              <div>
+                <dt>킬 / 데스</dt>
+                <dd>{killDeath(p)}</dd>
               </div>
             </dl>
           </li>

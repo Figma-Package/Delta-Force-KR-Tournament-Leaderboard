@@ -24,9 +24,20 @@ export const toAuth = (id, password) =>
 
 export const login = (auth) => request('/login', { auth })
 export const fetchLeague = () => request('/league')
-/** entry의 모양은 lib/schema.js의 checkEntry가 정합니다. 수정은 그 선수의 결과 전체를 바꿉니다. */
-export const addPlayer = (auth, entry) => request('/players', { method: 'POST', auth, body: entry })
-export const updatePlayer = (auth, entry) =>
-  request('/players', { method: 'PUT', auth, body: entry })
-export const removePlayer = (auth, name) =>
-  request(`/players/${encodeURIComponent(name)}`, { method: 'DELETE', auth })
+
+const send = (method, path) => (auth, body) => request(path, { method, auth, body })
+const remove = (path) => (auth, id) =>
+  request(`${path}/${encodeURIComponent(id)}`, { method: 'DELETE', auth })
+
+/** 보내는 값의 모양은 lib/schema.js의 check 함수들이 정합니다. */
+export const addPlayer = send('POST', '/players')
+export const updatePlayer = send('PUT', '/players')
+export const removePlayer = remove('/players')
+export const saveRound = send('PUT', '/rounds')
+export const saveTournament = send('PUT', '/tournaments')
+export const removeTournament = remove('/tournaments')
+export const addNotice = send('POST', '/notices')
+export const updateNotice = send('PUT', '/notices')
+export const removeNotice = remove('/notices')
+export const fetchLogs = send('GET', '/logs')
+export const restore = send('POST', '/restore')

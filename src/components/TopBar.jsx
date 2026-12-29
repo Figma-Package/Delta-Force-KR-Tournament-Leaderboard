@@ -18,6 +18,7 @@ export default function TopBar({
   standings,
 }) {
   const isMoves = view === VIEW.MOVES
+  const filterKey = isMoves ? 'move' : 'tier'
 
   return (
     <div className="topbar">
@@ -29,21 +30,18 @@ export default function TopBar({
       />
 
       {/* 이동 대상 화면에서는 티어보다 승격·강등 구분이 먼저 필요합니다. */}
-      {isMoves ? (
-        <Select
-          ariaLabel="이동 구분"
-          value={filters.move}
-          options={MOVE_OPTIONS}
-          onChange={(v) => setFilter('move', v)}
-        />
-      ) : (
-        <Select
-          ariaLabel="티어 필터"
-          value={filters.tier}
-          options={TIER_OPTIONS}
-          onChange={(v) => setFilter('tier', v)}
-        />
-      )}
+      <div className="segments" role="group" aria-label={isMoves ? '이동 구분' : '티어 필터'}>
+        {(isMoves ? MOVE_OPTIONS : TIER_OPTIONS).map((o) => (
+          <button
+            key={o.value}
+            type="button"
+            aria-pressed={filters[filterKey] === o.value}
+            onClick={() => setFilter(filterKey, o.value)}
+          >
+            {o.label}
+          </button>
+        ))}
+      </div>
 
       <div className="tallies">
         <span className="tally up">

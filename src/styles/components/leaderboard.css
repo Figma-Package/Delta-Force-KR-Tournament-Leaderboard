@@ -179,7 +179,7 @@ td.kd .k {
   color: var(--ink);
 }
 td.kd .d {
-  color: #ff7a86;
+  color: var(--down);
 }
 td.kd .slash {
   color: var(--ink-3);
@@ -227,19 +227,31 @@ td.ratio {
 
 /* ---------- 공개 랭킹보드 ---------- */
 
-/* 시상대와 같은 잘린 모서리, 굵은 숫자로 전광판처럼 읽히게 합니다. 관리자 표는 기본 모양을 씁니다. */
-.ranking {
-  --cut: 1.25rem;
+/* 금색 머리줄과 번갈아 비치는 행. 관리자 표는 기본 모양을 씁니다. */
+body:not(.admin) .board {
+  background: none;
+}
+body:not(.admin) thead {
+  background: var(--gilt);
+}
+body:not(.admin) thead th {
+  padding-block: 0.875rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--on-gilt);
+  background: none;
+}
+body:not(.admin) tbody td {
   border: 0;
-  border-radius: 0;
-  clip-path: polygon(
-    0 0,
-    calc(100% - var(--cut)) 0,
-    100% var(--cut),
-    100% 100%,
-    var(--cut) 100%,
-    0 calc(100% - var(--cut))
-  );
+}
+body:not(.admin) tbody tr {
+  background: rgb(236 238 233 / 0.96);
+}
+body:not(.admin) tbody tr:nth-child(even) {
+  background: rgb(205 214 211 / 0.92);
+}
+body:not(.admin) .empty {
+  background: rgb(236 238 233 / 0.96);
 }
 .ranking tbody td {
   height: 3.75rem;
@@ -265,27 +277,70 @@ td.ratio {
   width: 38px;
   height: 38px;
 }
-/* 상위 3명은 1위에서 멀어질수록 옅어지는 바닥색을 받습니다. */
-.ranking tr:has(.top) td {
-  background: color-mix(in srgb, var(--accent) 6%, transparent);
-}
 .ranking tr[data-rank='1'] td {
-  background: color-mix(in srgb, var(--accent) 18%, transparent);
-}
-.ranking tr[data-rank='2'] td {
-  background: color-mix(in srgb, var(--accent) 11%, transparent);
+  background: rgb(233 201 107 / 0.55);
 }
 .ranking tr[data-rank='1'] td.rank {
   font-size: 2.25rem;
 }
-.ranking tbody tr:hover td {
-  background: var(--head);
+body:not(.admin) tbody tr:hover td {
+  background: #fff6d8;
 }
 .ranking tbody tr:hover .pname {
   color: var(--accent);
 }
 .ranking .movecell {
   font-size: 0.875rem;
+}
+
+/* 지난 대회와 견준 순위 변화 */
+.rankchange {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  margin-left: 0.5rem;
+  font-size: 0.8125rem;
+  vertical-align: middle;
+}
+.rankchange.up {
+  color: var(--up);
+}
+.rankchange.down {
+  color: var(--down);
+}
+.scorebar {
+  display: block;
+  width: 7rem;
+  height: 3px;
+  margin-top: 0.375rem;
+  background: linear-gradient(#a67c22, #a67c22) no-repeat 0 / calc(var(--fill) * 100%) 100%
+    rgb(20 38 43 / 0.16);
+}
+.ranking td.score {
+  line-height: 1;
+}
+/* 티어는 계급장처럼 각진 표식으로 */
+.ranking .tierdot {
+  width: 0.75rem;
+  height: 0.875rem;
+  border-radius: 0;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+/* 첫 화면에 보이는 행만 차례로 나타납니다. */
+.ranking tbody tr {
+  animation: rise 0.45s var(--ease-out) backwards;
+}
+.ranking tbody tr:nth-child(2) {
+  animation-delay: 0.05s;
+}
+.ranking tbody tr:nth-child(3) {
+  animation-delay: 0.1s;
+}
+.ranking tbody tr:nth-child(4) {
+  animation-delay: 0.15s;
+}
+.ranking tbody tr:nth-child(n + 5) {
+  animation-delay: 0.2s;
 }
 
 /* 좁은 화면에서도 점수까지는 가로로 밀지 않고 보이게 합니다. */
@@ -316,6 +371,17 @@ td.ratio {
   .ranking td:is(.rank, .score),
   .ranking tr[data-rank='1'] td.rank {
     font-size: 1.125rem;
+  }
+  .scorebar {
+    width: 100%;
+  }
+  .ranking td.score {
+    padding-right: 0.75rem;
+  }
+  .rankchange {
+    display: flex;
+    margin: 0;
+    font-size: 0.6875rem;
   }
   .ranking tbody td {
     height: 3.25rem;

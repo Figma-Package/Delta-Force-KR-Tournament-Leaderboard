@@ -1,13 +1,22 @@
-import { addPlayer, CORS, json, readLeague, removePlayer, updatePlayer } from './handlers'
+import * as api from './handlers'
+
+const { CORS, json } = api
 
 /**
  * 전적 저장소. 읽기는 누구나, 쓰기는 관리자만 합니다.
  *
- *   GET    /league          등록된 선수와 대회 결과 전부
+ *   GET    /league          선수, 대회 결과, 대회 정보, 소식 전부
  *   GET    /login           관리자 확인만
  *   POST   /players         선수 등록 {name, tier, results: [{n, team, teamRank, kills, deaths}]}
- *   PUT    /players         같은 모양으로 그 선수의 결과 전체를 바꿈
+ *   PUT    /players         같은 모양으로 그 선수의 결과 전체를 바꿈. 이름을 바꿀 때는 from에 옛 이름
  *   DELETE /players/:name   선수와 그 선수의 결과를 지움
+ *   PUT    /rounds          대회 하나의 결과를 통째로 바꿈 {n, teams: [{name, rank, players}]}
+ *   PUT    /tournaments     대회 정보 {n, label, heldOn, promote, video}
+ *   DELETE /tournaments/:n  마지막 대회와 그 결과를 지움
+ *   POST   /notices         소식 {title, body}, PUT은 {id, title, body}
+ *   DELETE /notices/:id
+ *   GET    /logs            최근 변경 기록
+ *   POST   /restore         {id} 그 변경 직전으로 전체를 되돌림
  *
  * 비밀번호는 코드가 아니라 ADMIN 시크릿("아이디:비밀번호", 아이디는 소문자)에 있습니다.
  */
@@ -60,24 +69,40 @@ async function rejectUnlessAdmin(request, env) {
   )
 }
 
+const WRITE = {
+  'POST /players': api.addPlayer,
+  'PUT /players': api.updatePlayer,
+  'PUT /rounds': api.saveRound,
+  'PUT /tournaments': api.saveTournament,
+  'POST /notices': api.addNotice,
+  'PUT /notices': api.updateNotice,
+  'POST /restore': api.restore,
+}
+const REMOVE = {
+  players: api.removePlayer,
+  tournaments: api.removeTournament,
+  notices: api.removeNotice,
+}
+
 async function handle(request, env) {
   const { pathname } = new URL(request.url)
   const { method } = request
   if (method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS })
 
-  if (method === 'GET' && pathname === '/league') return readLeague(env)
+  if (method === 'GET' && pathname === '/league') return api.readLeague(env)
 
   const rejected = await rejectUnlessAdmin(request, env)
   if (rejected) return rejected
 
   if (method === 'GET' && pathname === '/login') return json({ ok: true })
 
-  if (pathname === '/players' && (method === 'POST' || method === 'PUT')) {
-    const entry = await request.json().catch(() => null)
-    return method === 'POST' ? addPlayer(entry, env) : updatePlayer(entry, env)
-  }
-  const [, name] = pathname.match(/^\/players\/(.+)$/) ?? []
-  if (method === 'DELETE' && name) return removePlayer(decodeURIComponent(name), env)
+  if (method === 'GET' && pathname === '/logs') return api.readLogs(env)
+
+  const write = WRITE[`${method} ${pathname}`]
+  if (write) return write(await request.json().catch(() => null), env)
+
+  const [, kind, id] = pathname.match(/^\/(players|tournaments|notices)\/(.+)$/) ?? []
+  if (method === 'DELETE' && kind) return REMOVE[kind](decodeURIComponent(id), env)
   return json({ error: '없는 주소입니다.' }, 404)
 }
 
