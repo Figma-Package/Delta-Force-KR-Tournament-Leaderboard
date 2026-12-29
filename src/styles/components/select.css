@@ -15,7 +15,9 @@
   font-weight: 600;
   color: var(--ink);
   background: var(--panel-2);
-  border: 1px solid var(--line);
+  border: 1px solid var(--field-line);
+  border-radius: var(--radius-s);
+  min-height: 2.5rem;
   padding: 0.5rem 0.65rem 0.5rem 0.75rem;
   cursor: pointer;
   text-align: left;
@@ -24,14 +26,17 @@
     background-color var(--speed) ease;
 }
 .seltrigger:hover {
-  border-color: var(--ink-3);
+  border-color: var(--ink-2);
 }
 .sel.open .seltrigger {
-  border-color: var(--blue);
+  border-color: var(--accent);
   background: var(--head);
 }
 .sellabel {
   flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 .seltrigger .chevron {
@@ -43,7 +48,7 @@
 }
 .sel.open .seltrigger .chevron {
   transform: rotate(180deg);
-  color: var(--blue);
+  color: var(--accent);
 }
 
 .selopts {
@@ -54,8 +59,11 @@
   min-width: 100%;
   list-style: none;
   background: var(--panel-2);
-  border: 1px solid var(--blue);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-s);
   padding: 3px;
+  max-height: 20rem;
+  overflow-y: auto;
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
   animation: seldrop 0.14s ease-out both;
   transform-origin: top center;
@@ -90,18 +98,8 @@
   color: var(--ink);
 }
 .selopt.picked {
-  color: var(--blue);
+  color: var(--accent);
 }
-/* 선택된 항목에만 표식을 두어 목록에서 바로 찾을 수 있게 합니다. */
-.selopt.picked::before {
-  content: '';
-  width: 3px;
-  align-self: stretch;
-  background: var(--blue);
-  margin: -0.45rem 0 -0.45rem -0.75rem;
-  margin-right: 0.45rem;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .selopts,
   .selopt {

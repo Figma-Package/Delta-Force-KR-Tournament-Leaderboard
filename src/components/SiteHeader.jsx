@@ -3,8 +3,8 @@ import { Logo } from './ui'
 
 /** 헤더 메뉴가 곧 화면 전환입니다. 갈래를 늘리려면 이 목록에 한 줄 더합니다. */
 const NAV_ITEMS = [
-  { view: VIEW.SEARCH, label: '검색' },
-  { view: VIEW.MOVES, label: '티어' },
+  { view: VIEW.SEARCH, label: '랭킹' },
+  { view: VIEW.MOVES, label: '승격·강등' },
 ]
 
 export default function SiteHeader({ view, onViewChange }) {

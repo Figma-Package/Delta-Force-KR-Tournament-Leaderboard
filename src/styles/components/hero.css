@@ -1,0 +1,208 @@
+/* 첫 화면 — 공식 아트 위에 상위 3명 */
+
+.stage {
+  position: relative;
+  isolation: isolate;
+  min-height: 40rem; /* 전적을 받는 동안에도 자리를 지킵니다. */
+  overflow: hidden;
+}
+/* 아트는 오른쪽에 두고 왼쪽과 아래를 투명하게 녹여, 메뉴 글자가 읽히게 합니다. */
+.stage::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 0 auto;
+  z-index: -1;
+  width: min(100%, 1300px);
+  background:
+    linear-gradient(rgb(8 12 11 / 0.8), transparent 9rem),
+    url('../../assets/hero.webp') right 25% / cover;
+  mask-image:
+    linear-gradient(to right, transparent 2%, #000 60%),
+    linear-gradient(to top, transparent 4%, #000 65%);
+  mask-composite: intersect;
+  animation: settle 1.6s var(--ease-out) both;
+}
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: scale(1.06);
+  }
+}
+
+.stage > .wrap {
+  min-height: inherit;
+  display: flex;
+  flex-direction: column;
+}
+/* 시상대를 바닥에 세워 아트의 얼굴을 가리지 않습니다. */
+.hero {
+  margin-top: auto;
+  padding-bottom: 0.5rem;
+}
+
+/* 시상대. 읽는 순서는 1·2·3이고, 넓은 화면에서만 1위를 가운데 세웁니다. */
+.podium {
+  list-style: none;
+  display: grid;
+  grid-template-columns: 1fr 1.2fr 1fr;
+  align-items: end;
+  gap: 0.75rem;
+}
+.place {
+  --cut: 1.25rem;
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 0.125rem 0.75rem;
+  padding: 1.25rem;
+  background: color-mix(in srgb, var(--head) 90%, transparent);
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--cut)) 0,
+    100% var(--cut),
+    100% 100%,
+    var(--cut) 100%,
+    0 calc(100% - var(--cut))
+  );
+  animation: stand 0.7s var(--ease-out) both;
+}
+@keyframes stand {
+  from {
+    opacity: 0;
+    transform: translateY(40%);
+  }
+}
+.p1 {
+  order: 2;
+  padding-block: 2rem;
+  color: var(--on-accent);
+  background: var(--accent);
+  animation-delay: 0.34s;
+}
+.p2 {
+  order: 1;
+  padding-block: 1.5rem;
+  animation-delay: 0.22s;
+}
+.p3 {
+  order: 3;
+  animation-delay: 0.12s;
+}
+.placenum {
+  position: absolute;
+  top: 0.75rem;
+  right: 1.5rem;
+  font: 700 4rem/1 var(--display);
+  opacity: 0.32;
+}
+.p1 .placenum {
+  font-size: 6rem;
+}
+.place .avatar {
+  grid-row: span 2;
+  width: 48px;
+  height: 48px;
+}
+.place strong {
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+  padding-right: 2.5rem;
+}
+/* 카드 어디를 눌러도 이름 버튼이 눌리게 넓힙니다. */
+.place button {
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  letter-spacing: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.place button::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.p1 strong {
+  font-size: 1.5rem;
+  padding-right: 3.5rem;
+}
+.placeteam {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.875rem;
+  color: var(--ink-2);
+}
+.p1 .placeteam {
+  color: inherit;
+}
+.p1 .tierdot {
+  background: currentColor;
+}
+.place dl {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 1.75rem;
+  margin-top: 1rem;
+}
+.place dt {
+  font-size: 0.8125rem;
+  color: var(--ink-2);
+}
+.p1 dt {
+  color: inherit;
+}
+.place dd {
+  font: 700 1.625rem/1.2 var(--display);
+}
+
+@media (max-width: 760px) {
+  .stage {
+    min-height: 34rem;
+  }
+  .stage::before {
+    height: 30rem;
+    background-position: 47% top;
+    mask-image: linear-gradient(to top, transparent, rgb(0 0 0 / 0.75) 60%);
+  }
+  .podium {
+    grid-template-columns: 1fr 1fr;
+  }
+  .p1 {
+    order: 0;
+    grid-column: 1 / -1;
+    padding-block: 1.5rem;
+  }
+  .p2,
+  .p3 {
+    order: 1;
+    align-self: stretch;
+    padding: 1rem;
+  }
+  .place:not(.p1) .avatar {
+    display: none;
+  }
+  .place:not(.p1) > :is(strong, .placeteam) {
+    grid-column: 1 / -1;
+  }
+  .place:not(.p1) strong {
+    font-size: 1rem;
+    padding-right: 1.25rem;
+  }
+  .place:not(.p1) dl {
+    gap: 1rem;
+    margin-top: 0.5rem;
+  }
+  .place:not(.p1) dd {
+    font-size: 1.25rem;
+  }
+  .place:not(.p1) .placenum {
+    top: 0.625rem;
+    right: 0.875rem;
+    font-size: 1.75rem;
+  }
+}

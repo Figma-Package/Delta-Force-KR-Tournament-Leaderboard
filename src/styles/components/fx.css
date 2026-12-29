@@ -1,0 +1,90 @@
+/* 3D 연출 — 첫 방문 스플래시와 첫 화면의 불티 */
+
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  overflow: hidden;
+  background: var(--bg);
+  touch-action: none;
+  cursor: pointer;
+}
+/* 여기서부터는 캔버스의 구멍으로 페이지가 보여야 합니다. */
+.splash[data-phase='leaving'] {
+  background: none;
+}
+/* 동작 줄이기에서도 짧은 페이드는 남도록 base.css의 일괄 규칙을 이깁니다. */
+.splash[data-phase='fading'] {
+  pointer-events: none;
+  animation: splash-out 0.24s ease-out both !important;
+}
+@keyframes splash-out {
+  to {
+    opacity: 0;
+  }
+}
+
+.splashscene,
+.splashscene canvas,
+.embers,
+.embers canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.splashbar {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.25rem max(1.25rem, env(safe-area-inset-right))
+    max(1.25rem, env(safe-area-inset-bottom)) max(1.25rem, env(safe-area-inset-left));
+  font-size: 0.875rem;
+  color: var(--ink-2);
+  transition: opacity 0.16s;
+}
+.splash[data-phase='leaving'] .splashbar {
+  opacity: 0;
+}
+.splashbar button {
+  --cut: 0.625rem;
+  min-height: 44px;
+  padding: 0 1.25rem;
+  border: 0;
+  font: 600 0.875rem/1 var(--sans);
+  color: var(--ink);
+  background: var(--head);
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--cut)) 0,
+    100% var(--cut),
+    100% 100%,
+    var(--cut) 100%,
+    0 calc(100% - var(--cut))
+  );
+  cursor: pointer;
+}
+.splashbar button:hover {
+  background: var(--line);
+}
+/* 모서리를 잘라 바깥 윤곽선이 가려지므로 초점은 안쪽에 그립니다. */
+.splashbar button:focus-visible {
+  outline-offset: -4px;
+}
+
+/* 첫 화면의 등장 동작이 스플래시 뒤에서 혼자 끝나지 않게, 구멍이 열릴 때까지 세워 둡니다. */
+body:has(.splash[data-phase='playing']) :is(.stage, .stage *),
+body:has(.splash[data-phase='playing']) .stage::before {
+  animation-play-state: paused;
+}
+
+/* .stage::before(아트)와 같은 층이고 문서 순서가 뒤라서 아트 위, 글 아래에 놓입니다. */
+.embers {
+  z-index: -1;
+  pointer-events: none;
+  mask-image: linear-gradient(to top, transparent, #000 35%);
+}

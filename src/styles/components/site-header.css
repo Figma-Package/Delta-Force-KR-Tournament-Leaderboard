@@ -3,9 +3,9 @@
 .siteheader {
   display: flex;
   align-items: center;
-  gap: 1.5rem;
-  border-bottom: 1px solid var(--line);
-  padding-bottom: 0.875rem;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  padding-block: 1.25rem 0;
 }
 
 .brand {
@@ -46,6 +46,8 @@
   color: var(--ink-2);
   background: none;
   border: 0;
+  border-radius: var(--radius-s);
+  min-height: 2.5rem;
   padding: 0.4rem 0.75rem;
   cursor: pointer;
   transition:
@@ -54,10 +56,9 @@
 }
 .mainnav button:hover {
   color: var(--ink);
-  background: var(--panel-2);
+  background: rgb(255 255 255 / 0.08);
 }
 .mainnav button.on {
-  color: var(--ink);
-  background: var(--panel-2);
-  box-shadow: inset 0 -2px 0 var(--blue);
+  color: var(--accent);
+  background: rgb(8 12 11 / 0.6);
 }

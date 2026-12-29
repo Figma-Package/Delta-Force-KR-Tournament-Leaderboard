@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_DATA } from '../data/seasons'
+import DEFAULT_DATA from '../data/seasons.json'
 import { decode, encode } from './urlCodec'
 
 /** 예전 링크가 쓰던 base64url. 호환이 유지되는지 확인하려고 테스트에만 둡니다. */

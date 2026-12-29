@@ -16,7 +16,6 @@ export default function TopBar({
   filters,
   setFilter,
   standings,
-  searchRef,
 }) {
   const isMoves = view === VIEW.MOVES
 
@@ -58,15 +57,11 @@ export default function TopBar({
             2단 <b>{standings.totals.jumped}</b>명
           </span>
         )}
-        <span className="tally">
-          선수 <b>{standings.players.length}</b>명 · {standings.teamCount}팀
-        </span>
       </div>
 
       <div className="search">
         <SearchIcon />
         <input
-          ref={searchRef}
           type="search"
           placeholder="선수 이름 검색"
           aria-label="선수 이름 검색"

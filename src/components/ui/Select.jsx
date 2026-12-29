@@ -29,6 +29,11 @@ export default function Select({ value, options, onChange, ariaLabel }) {
     return () => document.removeEventListener('mousedown', onDown)
   }, [open])
 
+  // 목록이 길면 화살표로 옮긴 항목이 스크롤 밖에 있을 수 있습니다.
+  useEffect(() => {
+    if (open) document.getElementById(`${listId}-${active}`)?.scrollIntoView({ block: 'nearest' })
+  }, [open, active, listId])
+
   function openList() {
     setActive(selectedIndex)
     setOpen(true)
@@ -84,12 +89,18 @@ export default function Select({ value, options, onChange, ariaLabel }) {
       <button
         type="button"
         className="seltrigger"
+        role="combobox"
         aria-label={ariaLabel}
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={open ? listId : undefined}
         aria-activedescendant={open ? `${listId}-${active}` : undefined}
-        onClick={() => (open ? setOpen(false) : openList())}
+        onClick={(e) => {
+          e.currentTarget.focus() // Safari는 눌러도 버튼에 초점을 주지 않습니다.
+          if (open) setOpen(false)
+          else openList()
+        }}
+        onBlur={() => setOpen(false)}
         onKeyDown={onKeyDown}
       >
         <span className="sellabel">{current?.label}</span>
@@ -97,7 +108,13 @@ export default function Select({ value, options, onChange, ariaLabel }) {
       </button>
 
       {open && (
-        <ul className="selopts" id={listId} role="listbox" aria-label={ariaLabel}>
+        <ul
+          className="selopts"
+          id={listId}
+          role="listbox"
+          aria-label={ariaLabel}
+          onMouseDown={(e) => e.preventDefault()}
+        >
           {options.map((o, i) => (
             <li
               key={o.value}
@@ -107,7 +124,7 @@ export default function Select({ value, options, onChange, ariaLabel }) {
               className={`selopt${i === active ? ' active' : ''}${
                 o.value === value ? ' picked' : ''
               }`}
-              style={{ animationDelay: `${i * 18}ms` }}
+              style={{ animationDelay: `${Math.min(i, 8) * 18}ms` }}
               onMouseEnter={() => setActive(i)}
               onClick={() => pick(i)}
             >

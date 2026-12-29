@@ -13,9 +13,14 @@
 /* 도메인을 모르는 재사용 부품 (src/components/ui) */
 @import './components/select.css';
 @import './components/avatar.css';
+@import './components/dialog.css';
 
 /* 화면 부품 */
 @import './components/site-header.css';
+@import './components/hero.css';
+@import './components/fx.css';
 @import './components/topbar.css';
 @import './components/leaderboard.css';
 @import './components/next-season.css';
+@import './components/player.css';
+@import './components/admin.css';

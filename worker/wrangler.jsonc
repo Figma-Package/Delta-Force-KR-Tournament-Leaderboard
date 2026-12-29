@@ -1,0 +1,13 @@
+{
+  "name": "delta-force-league",
+  "main": "index.js",
+  "compatibility_date": "2026-12-01",
+  "observability": { "enabled": true },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "delta-force-league",
+      "database_id": "95ae0a9c-2bf8-461e-9c0a-fca926da5306",
+    },
+  ],
+}

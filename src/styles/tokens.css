@@ -1,39 +1,44 @@
 /* 색과 서체의 단일 출처. 값을 바꾸려면 여기만 고칩니다. */
 
 :root {
-  --bg: #14141b;
-  --panel: #1c1c25;
-  --panel-2: #22222d;
-  --head: #2a2a37;
-  --line: #2e2e3c;
-  --line-soft: #26262f;
+  --bg: #080c0b;
+  --panel: #101615;
+  --panel-2: #17201e;
+  --head: #1d2826;
+  --line: #25312e;
+  --line-soft: #1b2422;
+  --field-line: #5f716b;
 
-  --ink: #dbdce2;
-  --ink-2: #9fa0ab;
-  --ink-3: #6f7079;
+  --ink: #e8f0ed;
+  --ink-2: #a5b5af;
+  --ink-3: #82938d;
 
-  --blue: #5b7bee;
+  /* 게임 로고의 녹색. 1위, 선택, 주요 버튼에만 씁니다. */
+  --accent: #0ff796;
+  --on-accent: #03150d;
+
   --gold: #f0c04a;
-  --win: #2c5ae8;
-  --loss: #e84057;
-  --up: #3ec98a;
-  --down: #e8635a;
+  --up: #3fd693;
+  --down: #f07a70;
 
-  /* 2단 이동. 같은 계열에서 더 밝고 진하게 잡아 일반 이동과 구분합니다. */
-  --up-2: #5ef0a6;
-  --down-2: #ff8a7a;
+  /* 2단 이동. 같은 계열에서 더 밝게 잡아 일반 이동과 구분합니다. */
+  --up-2: #0ff796;
+  --down-2: #ff9a8c;
 
   /* 티어 색. constants.js의 티어 인덱스(0 = 1티어)와 짝을 맞춥니다. */
-  --tier-0: #e0b445;
-  --tier-1: #8ea4d6;
-  --tier-2: #b3835f;
+  --tier-0: #f0c04a;
+  --tier-1: #9db4e0;
+  --tier-2: #c08d68;
 
   --sans:
     'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Segoe UI',
     'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
-  --mono: ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+  /* 숫자 전용. 한글 글리프가 없어 이름과 문장은 --sans로 물러납니다. */
+  --display: 'Chakra Petch', var(--sans);
 
   /* 되풀이되는 값들 */
-  --radius: 6px;
-  --speed: 0.14s;
+  --radius: 4px;
+  --radius-s: 3px;
+  --speed: 0.16s;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }

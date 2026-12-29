@@ -1,62 +1,78 @@
-/* 승격·강등을 적용한 뒤의 티어별 로스터 카드 */
+/* 승격·강등을 적용한 뒤의 티어별 로스터. 티어마다 다른 전장을 머리에 둡니다. */
 
 .next {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 1px;
-  background: var(--line);
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  align-items: start;
+  gap: 0.75rem;
+}
+.tiercard {
+  background: color-mix(in srgb, var(--panel) 92%, transparent);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   overflow: hidden;
+  animation: rise 0.5s var(--ease-out) both;
 }
-.next section {
-  background: var(--panel);
-  padding: 0.875rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
+.tiercard.t1 {
+  animation-delay: 0.06s;
 }
-.next h3 {
-  font-size: 0.8125rem;
-  font-weight: 700;
-  color: var(--ink-2);
+.tiercard.t2 {
+  animation-delay: 0.11s;
+}
+.tiercard h3 {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.5rem;
+  min-height: 6.5rem;
+  padding: 3.75rem 1rem 0.75rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  background:
+    linear-gradient(to top, var(--panel) 5%, rgb(16 22 21 / 0.15)),
+    var(--art) center / cover;
+}
+.tiercard.t0 {
+  --art: url('../../assets/tier-1.webp');
+}
+.tiercard.t1 {
+  --art: url('../../assets/tier-2.webp');
+}
+.tiercard.t2 {
+  --art: url('../../assets/tier-3.webp');
 }
 .next ul {
   list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
+  padding: 0.25rem 1rem 0.75rem;
 }
 .next li {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  font-size: 0.8125rem;
+  min-height: 2.25rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
 }
 .next li .sc {
-  color: var(--ink-3);
-  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+  font: 600 1rem/1 var(--display);
   margin-left: auto;
 }
 .next li .tag {
   display: inline-flex;
   align-items: center;
-  gap: 0.22rem;
-  font-size: 0.6875rem;
+  gap: 0.25rem;
+  font-size: 0.75rem;
   font-weight: 700;
 }
-.next li .tag.up {
+.tag.up {
   color: var(--up);
 }
-.next li .tag.down {
+.tag.down {
   color: var(--down);
 }
-.next li .tag.up2 {
+.tag.up2 {
   color: var(--up-2);
 }
-.next li .tag.down2 {
+.tag.down2 {
   color: var(--down-2);
 }

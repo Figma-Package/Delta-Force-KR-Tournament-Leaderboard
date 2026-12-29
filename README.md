@@ -1,7 +1,7 @@
 # 델타포스 디시 티어리그 · 승격·강등 성적표
 
 델타포스 디시인사이드 대회 결과로 1/2/3티어의 승격·강등을 계산해 보여주는 정적 사이트입니다.
-**데이터베이스가 없습니다.** 성적표 전체가 주소(URL 해시)에 담기므로, 링크 하나만 공유하면 상대도 같은 화면을 봅니다.
+화면은 GitHub Pages가, 관리자가 등록한 전적은 Cloudflare Worker가 맡습니다.
 
 ## 개발
 
@@ -18,7 +18,7 @@ npm run test       # Vitest (점수 계산·URL 인코딩)
 ## 점수 계산
 
 ```
-종합 점수 = (K/D × 10) + (팀 수 + 1 − 팀 순위) × 2
+종합 점수 = (누적 킬 ÷ 누적 데스 × 10) + 참가한 대회마다 (팀 수 + 1 − 팀 순위) × 2 의 평균
 ```
 
 티어별로 점수 내림차순 정렬한 뒤, 상위 `promote`명을 위 티어로, 하위 `promote`명을 아래 티어로 보냅니다.
@@ -59,7 +59,8 @@ npm run test       # Vitest (점수 계산·URL 인코딩)
 
 ## 데이터 형식
 
-데이터는 [`src/data/seasons.js`](src/data/seasons.js)에 있습니다. 화면에 편집기는 없습니다.
+선수와 대회 결과는 관리자 화면에서 등록하며 서버(D1)가 원본입니다. [`src/data/seasons.json`](src/data/seasons.json)은
+서버에 연결하지 못할 때 보여주는 1회 대회 기록입니다.
 
 ```jsonc
 {
@@ -85,10 +86,46 @@ npm run test       # Vitest (점수 계산·URL 인코딩)
 }
 ```
 
-**시즌 추가**는 `seasons` 배열 뒤에 같은 모양으로 하나 더 붙이면 됩니다. 드롭다운에 자동으로 나타나고,
-기본 표시는 배열의 마지막(가장 최근) 시즌입니다.
+새 대회는 관리자가 다음 회차 결과를 처음 저장할 때 생깁니다.
 
 잘못된 JSON은 무엇이 틀렸는지 알려주고 기본 데이터로 되돌아갑니다. 시즌 `id`가 겹치면 그것도 잡아냅니다.
+
+## 관리자
+
+주소는 `https://tuki-dev-ops.github.io/Delta-Force-Dcinside/admin/` 입니다. 공개 화면에는 링크가 없습니다.
+
+- **대시보드**: 우승 분대, 리그 요약, 상위 5명, 최근 저장한 결과
+- **선수목록**: 검색, 티어 필터, 선수 등록. 선수를 누르면 스탯과 대회 기록이 열리고 결과를 고치거나 선수를 지웁니다.
+
+선수를 등록할 때 이름과 첫 참가 티어, 그리고 대회마다 팀 이름·팀 등수·킬·데스를 입력합니다.
+저장하는 즉시 점수·통합 순위·승격·강등이 다시 계산됩니다. 방문자는 새로고침하거나 탭으로 돌아올 때 새 순위를 봅니다.
+
+- 두 번째 참가부터의 티어는 앞 대회의 승격·강등 결과를 따릅니다.
+- 팀 등수는 팀의 것입니다. 등록된 팀을 고르면 등수가 채워지고, 선수 정보에서 고치면 팀원 모두 바뀝니다.
+- 1등 팀 선수가 우승 분대로 표시됩니다.
+- 세 티어에 선수가 2명씩 등록되기 전에는 아무도 승격·강등하지 않습니다.
+
+## 서버
+
+선수(`roster`)와 대회 결과(`results`)는 Cloudflare Worker와 D1([`worker/`](worker/))에 저장됩니다.
+
+비밀번호는 Worker의 `ADMIN` 시크릿(`아이디:비밀번호`, 아이디는 소문자)에만 있습니다. 15분에 10번 틀리면 그 IP를 잠급니다.
+
+```bash
+cd worker
+# 처음 한 번: 표를 만들고 1회 대회를 넣습니다
+npx wrangler d1 execute delta-force-league --remote --file schema.sql
+npx wrangler d1 execute delta-force-league --remote --file seed.sql
+
+npx wrangler deploy              # 서버 배포
+npx wrangler secret put ADMIN    # 비밀번호 바꾸기
+
+# 로컬 개발: worker/.dev.vars에 ADMIN="아이디:비밀번호"를 적고
+npx wrangler d1 execute delta-force-league --local --file schema.sql
+npx wrangler d1 execute delta-force-league --local --file seed.sql
+npx wrangler dev --port 8790
+VITE_API_URL=http://localhost:8790 npm run dev   # 저장소 루트에서
+```
 
 ## 구조
 
@@ -98,20 +135,25 @@ npm run test       # Vitest (점수 계산·URL 인코딩)
 ```
 src/
   config/constants.js       티어 수·화면 갈래·이동 방향 등 공용 이름 (단일 진실 공급원)
-  data/seasons.js           대회 결과 원본. 시즌 추가는 여기만 고칩니다
+  data/seasons.json           서버에 연결하지 못할 때 쓰는 1회 대회 기록
 
   lib/scoring.js            점수·순위·다음 시즌 로스터 계산 (순수 함수)
   lib/filters.js            리더보드 필터 규칙 + 드롭다운 항목 목록
   lib/schema.js             주소로 들어온 데이터 검증 (한국어 메시지)
   lib/urlCodec.js           JSON ↔ 압축 해시 (lz-string, 예전 base64 링크 호환)
+  lib/api.js                전적 서버 호출
+  lib/league.js             서버의 선수별 결과 → 대회별 누적 순위
   lib/format.js             표에 찍을 숫자 자릿수
 
-  hooks/useHashData.js      주소 해시를 상태의 원천으로 삼는 훅
+  hooks/useLeague.js        최신 전적, 또는 옛 해시 링크의 기록
+  hooks/useRankFlip.js      순위가 바뀐 행을 새 자리로 움직임
   hooks/useSeasonStandings.js  보고 있는 시즌과 그 계산 결과
   hooks/usePlayerFilters.js    필터 상태 한 덩어리 + 걸러진 목록
 
   components/ui/            도메인을 모르는 재사용 부품 (Select · Avatar · Logo · icons)
-  components/               SiteHeader · TopBar · Leaderboard · NextSeason · TierBadge
+  components/               Hero · SiteHeader · TopBar · Leaderboard · NextSeason · TierBadge
+  components/admin/         Login · Dashboard · Players · PlayerDetail · PlayerForm
+  components/fx/            첫 방문 3D 스플래시, 첫 화면 불티 (three)
   styles/                   tokens → base → layout → components/*.css 순으로 읽힘
 artifact/                   claude.ai 아티팩트 게시용 단일 HTML (구버전 디자인, 앱과 별개)
 ```
@@ -120,7 +162,6 @@ artifact/                   claude.ai 아티팩트 게시용 단일 HTML (구버
 
 | 하고 싶은 일   | 고칠 파일                                                               |
 | -------------- | ----------------------------------------------------------------------- |
-| 시즌 추가      | `data/seasons.js`                                                       |
 | 점수식 조정    | `lib/scoring.js`의 `KD_WEIGHT` · `TEAM_RANK_WEIGHT`                     |
 | 티어 수 변경   | `config/constants.js`의 `TIER_COUNT` + `styles/tokens.css`의 `--tier-*` |
 | 2단 → 3단 이동 | `config/constants.js`의 `JUMP_SIZE`                                     |
@@ -134,24 +175,14 @@ artifact/                   claude.ai 아티팩트 게시용 단일 HTML (구버
 **티어 칸은 승격·강등이 적용된 결과를 보여줍니다.** 움직인 선수는 `1티어 ←2티어`처럼 원래 티어를 함께 답니다.
 티어 필터도 적용 후 기준입니다.
 
-### URL에 저장되는 값
+### 옛 공유 링크
 
-주소에 데이터가 없으면 로드하는 순간 기본 데이터를 해시에 심습니다. 즉 **주소창은 항상 데이터를 들고 있습니다.**
+예전에는 주소 해시가 데이터를 들고 있었습니다. 그 링크는 계속 열리며, 담긴 기록이 원본과 다르면 지난 기록이라고 안내합니다.
+새로 공유할 때는 기본 주소를 보내면 됩니다.
 
-URL에 들어가는 것은 원본 값입니다 — 선수 이름, 킬, 데스, 소속팀, 팀 순위, 티어(배열 순서), 시즌 정보.
-**점수와 K/D는 저장하지 않고 매번 계산합니다.** 계산 결과까지 URL에 넣으면 나중에 점수식을 고쳤을 때
-저장된 값과 화면 값이 어긋나기 때문입니다. 원본만 있으면 언제 열어도 같은 결과가 나옵니다.
+### 이미지
 
-주소창이 저장소이므로 **길이가 곧 수명입니다.** base64는 원본보다 33% 길어져 시즌이 쌓이면
-브라우저·메신저의 링크 한계에 걸립니다. 그래서 `lz-string`으로 압축하고 `c~` 접두사를 붙입니다.
-
-| 시즌 수 | 압축 (현재) | base64 (예전) |
-| ------: | ----------: | ------------: |
-|       1 |       658자 |         982자 |
-|      10 |     2,748자 |       9,658자 |
-|      20 |     4,344자 |      19,298자 |
-
-접두사가 없는 해시는 예전 base64 링크로 보고 그대로 읽으므로, **이미 공유된 링크는 계속 동작합니다.**
+`src/assets`의 전장 이미지는 Steam 상점의 Delta Force 공식 이미지입니다. 권리는 Tencent, TiMi Studio Group, Team Jade에 있습니다.
 
 ## 배포
 

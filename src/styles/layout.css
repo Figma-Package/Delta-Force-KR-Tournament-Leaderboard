@@ -1,36 +1,59 @@
 /* 페이지 골격 — 폭, 세로 흐름, 그리고 어디에도 속하지 않는 잔여물. */
 
+/* 스크롤해도 멀리 남아 있는 전장 배경. 글자 대비를 위해 아주 어둡게 깝니다. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(rgb(8 12 11 / 0.8), rgb(8 12 11 / 0.93)),
+    url('../assets/backdrop.webp') center / cover;
+}
+
 .wrap {
-  max-width: 1100px;
+  max-width: 1160px;
   margin: 0 auto;
-  padding: 1.25rem 1rem 4rem;
+  padding: 0 1.25rem;
+}
+main.wrap {
   display: flex;
   flex-direction: column;
   gap: 1rem;
+  padding-block: 1.5rem 4rem;
 }
 
 .sectitle {
-  font-size: 0.8125rem;
-  color: var(--ink-2);
-  font-weight: 600;
-  padding: 0 0.125rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
 }
 
-/* 주소의 데이터가 깨졌을 때만 나타나는 안내 */
 .status {
-  font-size: 0.75rem;
-  color: var(--ink-3);
+  font-size: 0.875rem;
+  color: var(--ink-2);
+}
+.status a {
+  color: var(--accent);
+  text-underline-offset: 3px;
 }
 .status.err {
-  color: var(--loss);
+  color: var(--down);
+}
+
+.loading {
+  min-height: 30vh;
+  display: grid;
+  place-items: center;
+  color: var(--ink-2);
+  animation: rise 0.4s 0.3s var(--ease-out) both;
 }
 
 footer {
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   color: var(--ink-3);
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  flex-wrap: wrap;
-  padding-top: 0.5rem;
+  display: grid;
+  gap: 0.375rem;
+  padding-top: 1rem;
+  text-wrap: pretty;
 }

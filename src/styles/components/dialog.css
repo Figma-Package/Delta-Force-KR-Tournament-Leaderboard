@@ -1,0 +1,93 @@
+/* 모달과 오른쪽 서랍 */
+
+.dialog {
+  margin: auto;
+  width: min(100% - 2rem, 28rem);
+  max-width: none;
+  max-height: calc(100dvh - 2rem);
+  overflow: visible;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.55);
+  transition:
+    opacity 0.22s var(--ease-out),
+    transform 0.22s var(--ease-out);
+
+  @starting-style {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+.dialog::backdrop {
+  background: rgb(4 7 6 / 0.72);
+}
+.dialogbody {
+  display: grid;
+  gap: 1.25rem;
+  padding: 1.5rem;
+}
+
+.dialog.side {
+  margin: 0 0 0 auto;
+  width: min(100%, 32rem);
+  height: 100dvh;
+  max-height: none;
+  overflow-y: auto;
+  border-width: 0 0 0 1px;
+  border-radius: 0;
+  transition-duration: 0.32s;
+
+  @starting-style {
+    opacity: 1;
+    transform: translateX(100%);
+  }
+}
+.side .dialogbody {
+  gap: 1.75rem;
+}
+
+.dialoghead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.dialoghead h2 {
+  font-size: 1.375rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+.dialog h3 {
+  font-size: 1rem;
+  font-weight: 700;
+  margin-bottom: 0.625rem;
+}
+.iconbtn {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin: -0.5rem;
+  color: var(--ink-2);
+  background: none;
+  border: 0;
+  border-radius: var(--radius-s);
+  cursor: pointer;
+}
+.iconbtn:hover {
+  color: var(--ink);
+  background: var(--head);
+}
+
+/* 내용이 긴 선수 모달은 안에서 스크롤합니다. 폼 모달은 드롭다운이 밖으로 펼쳐져야 해 그대로 둡니다. */
+.dialog:has(.idcard) {
+  width: min(100% - 2rem, 34rem);
+  overflow-y: auto;
+}
+.dialog.side:has(.idcard) {
+  width: min(100%, 34rem);
+}

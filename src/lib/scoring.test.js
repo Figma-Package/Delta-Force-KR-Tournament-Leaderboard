@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { isDown, isUp, JUMP_SIZE, MOVE, TIER_COUNT } from '../config/constants'
-import { DEFAULT_DATA } from '../data/seasons'
+import DEFAULT_DATA from '../data/seasons.json'
 import { buildStandings, playerScore, ratio } from './scoring'
 
 /** 팀 n개짜리 시즌을 만듭니다. 선수 이름은 "T{팀}-{티어}" 로 붙습니다. */

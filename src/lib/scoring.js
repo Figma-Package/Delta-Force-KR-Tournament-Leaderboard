@@ -18,19 +18,24 @@ export function playerScore(kills, deaths, teamRank, teamCount) {
 }
 
 /** 점수 내림차순, 동점이면 K/D가 높은 쪽이 앞. 여러 곳에서 같은 기준을 써야 해 하나로 둡니다. */
-const byScore = (a, b) => b.score - a.score || b.kd - a.kd
+export const byScore = (a, b) => b.score - a.score || b.kd - a.kd
 
-/** 이동 인원은 티어 인원의 절반을 넘을 수 없습니다(상·하위가 겹치면 규칙이 무너집니다). */
-function resolvePromote(season, teamCount) {
-  return Math.max(0, Math.min(season.promote ?? DEFAULT_PROMOTE, Math.floor(teamCount / 2)))
+/**
+ * 이동 인원은 티어 인원의 절반을 넘을 수 없습니다(상·하위가 겹치면 규칙이 무너집니다).
+ * 선수를 다 등록하지 않아 빈 티어가 있으면 아무도 움직이지 않습니다.
+ */
+function resolvePromote(season, tiers) {
+  const smallest = Math.min(...tiers.map((list) => list.length))
+  return Math.max(0, Math.min(season.promote ?? DEFAULT_PROMOTE, Math.floor(smallest / 2)))
 }
 
-/** 팀 배열을 티어별 선수 목록으로 펼칩니다. players의 인덱스가 곧 티어입니다. */
+/** 팀 배열을 티어별 선수 목록으로 펼칩니다. 티어를 따로 적지 않은 선수는 players의 인덱스가 곧 티어입니다. */
 function collectTiers(teams, teamCount) {
   const tiers = Array.from({ length: TIER_COUNT }, () => [])
 
   for (const team of teams) {
-    team.players.slice(0, TIER_COUNT).forEach(([name, kills, deaths], tier) => {
+    team.players.forEach(([name, kills, deaths, tier], slot) => {
+      tier ??= slot
       tiers[tier].push({
         name,
         kills,
@@ -126,7 +131,7 @@ function buildNextTiers(players) {
   return nextTiers
 }
 
-function summarize(players) {
+export function summarize(players) {
   const kills = players.reduce((s, p) => s + p.kills, 0)
   const deaths = players.reduce((s, p) => s + p.deaths, 0)
   return {
@@ -147,14 +152,14 @@ function summarize(players) {
  * 비교에서 나오기 때문입니다.
  */
 export function buildStandings(season) {
-  const teamCount = season.teams.length
-  const promote = resolvePromote(season, teamCount)
-
+  // 일부 팀만 등록한 대회에서도 보너스가 음수가 되지 않게, 가장 낮은 등수까지 팀이 있다고 봅니다.
+  const teamCount = Math.max(season.teams.length, ...season.teams.map((team) => team.rank))
   const tiers = collectTiers(season.teams, teamCount)
+  const promote = resolvePromote(season, tiers)
 
   // 리더보드는 티어와 무관하게 점수 하나로 줄 세웁니다.
   const players = tiers.flat().sort(byScore)
-  assignMeritTier(players, teamCount)
+  assignMeritTier(players, Math.ceil(players.length / TIER_COUNT))
 
   const swaps = planDoubleSwaps(players, promote)
   const slots = planSlots(swaps, promote)

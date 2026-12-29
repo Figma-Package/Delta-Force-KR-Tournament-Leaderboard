@@ -3,6 +3,7 @@
  * 화면 컴포넌트는 개별 파일 경로 대신 `from './ui'` 한 줄로 가져다 씁니다.
  */
 export { default as Avatar } from './Avatar'
+export { default as Dialog } from './Dialog'
 export { default as Logo } from './Logo'
 export { default as Select } from './Select'
-export { ArrowLeft, ChevronDown, MoveMark, SearchIcon } from './icons'
+export { ArrowLeft, ChevronDown, CloseIcon, MoveMark, SearchIcon, TrophyIcon } from './icons'

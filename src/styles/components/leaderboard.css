@@ -4,7 +4,8 @@
   border: 1px solid var(--line);
   border-radius: var(--radius);
   overflow: hidden;
-  background: var(--panel);
+  background: color-mix(in srgb, var(--panel) 92%, transparent);
+  animation: rise 0.5s var(--ease-out) both;
 }
 .tablewrap {
   overflow-x: auto;
@@ -13,7 +14,7 @@
 table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
 }
 
 thead th {
@@ -51,29 +52,16 @@ td.r {
 
 td.rank {
   color: var(--ink-2);
-  font-variant-numeric: tabular-nums;
+  font-family: var(--display);
+  font-size: 1rem;
   width: 3rem;
 }
 td.rank.top {
-  color: var(--gold);
+  color: var(--accent);
   font-weight: 700;
 }
 
-/* 이동 방향은 색 띠로도 읽히게 합니다. 화살표만으로는 훑을 때 놓칩니다. */
-tr.is-up td:first-child {
-  box-shadow: inset 3px 0 0 var(--up);
-}
-tr.is-down td:first-child {
-  box-shadow: inset 3px 0 0 var(--down);
-}
-
-/* 2단 이동은 띠를 굵히고 행 전체에 옅은 배경을 깔아 훑을 때 먼저 눈에 띄게 합니다. */
-tr.is-up2 td:first-child {
-  box-shadow: inset 5px 0 0 var(--up-2);
-}
-tr.is-down2 td:first-child {
-  box-shadow: inset 5px 0 0 var(--down-2);
-}
+/* 2단 이동은 행 전체에 옅은 배경을 깔아 훑을 때 먼저 눈에 띄게 합니다. */
 tr.is-up2 td {
   background: color-mix(in srgb, var(--up) 7%, transparent);
 }
@@ -92,6 +80,34 @@ tr.is-down2 td {
   color: var(--ink);
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* 우승 분대 표시 */
+.won {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--gold);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* 행 전체를 눌러 선수 정보를 엽니다. 키보드는 이름 버튼으로 엽니다. */
+.roster tbody tr {
+  cursor: pointer;
+}
+button.pname {
+  font: inherit;
+  text-align: left;
+  font-weight: 600;
+  background: none;
+  border: 0;
+  min-height: 2rem;
+  cursor: pointer;
+}
+button.pname:hover {
+  color: var(--accent);
 }
 
 /* ---------- 티어 칸 ---------- */
@@ -148,7 +164,8 @@ tr.is-down2 td {
 /* ---------- 수치 칸 ---------- */
 
 td.score {
-  color: var(--blue);
+  font-family: var(--display);
+  font-size: 1.0625rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -159,7 +176,7 @@ td.kd {
   letter-spacing: 0.02em;
 }
 td.kd .k {
-  color: #6f95ff;
+  color: var(--ink);
 }
 td.kd .d {
   color: #ff7a86;
@@ -206,4 +223,102 @@ td.ratio {
   padding: 2.5rem 1rem;
   text-align: center;
   color: var(--ink-3);
+}
+
+/* ---------- 공개 랭킹보드 ---------- */
+
+/* 시상대와 같은 잘린 모서리, 굵은 숫자로 전광판처럼 읽히게 합니다. 관리자 표는 기본 모양을 씁니다. */
+.ranking {
+  --cut: 1.25rem;
+  border: 0;
+  border-radius: 0;
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--cut)) 0,
+    100% var(--cut),
+    100% 100%,
+    var(--cut) 100%,
+    0 calc(100% - var(--cut))
+  );
+}
+.ranking tbody td {
+  height: 3.75rem;
+  font-size: 1rem;
+  transition: background-color var(--speed) ease;
+}
+.ranking td:is(.kd, .ratio) {
+  font-family: var(--display);
+}
+.ranking th:first-child {
+  padding-left: 1.25rem;
+}
+.ranking td.rank {
+  width: 4.5rem;
+  padding-left: 1.25rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+.ranking td.score {
+  font-size: 1.5rem;
+}
+.ranking .avatar {
+  width: 38px;
+  height: 38px;
+}
+/* 상위 3명은 1위에서 멀어질수록 옅어지는 바닥색을 받습니다. */
+.ranking tr:has(.top) td {
+  background: color-mix(in srgb, var(--accent) 6%, transparent);
+}
+.ranking tr[data-rank='1'] td {
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+}
+.ranking tr[data-rank='2'] td {
+  background: color-mix(in srgb, var(--accent) 11%, transparent);
+}
+.ranking tr[data-rank='1'] td.rank {
+  font-size: 2.25rem;
+}
+.ranking tbody tr:hover td {
+  background: var(--head);
+}
+.ranking tbody tr:hover .pname {
+  color: var(--accent);
+}
+.ranking .movecell {
+  font-size: 0.875rem;
+}
+
+/* 좁은 화면에서도 점수까지는 가로로 밀지 않고 보이게 합니다. */
+@media (max-width: 480px) {
+  thead th,
+  tbody td {
+    padding-inline: 0.4rem;
+  }
+  td.rank {
+    width: 2rem;
+  }
+  .player {
+    gap: 0.4rem;
+  }
+  .player .avatar {
+    width: 24px;
+    height: 24px;
+  }
+  .player .pname {
+    max-width: 6.5rem;
+  }
+  .ranking td.rank {
+    width: 2.25rem;
+  }
+  .ranking :is(th:first-child, td.rank) {
+    padding-left: 0.75rem;
+  }
+  .ranking td:is(.rank, .score),
+  .ranking tr[data-rank='1'] td.rank {
+    font-size: 1.125rem;
+  }
+  .ranking tbody td {
+    height: 3.25rem;
+    font-size: 0.875rem;
+  }
 }

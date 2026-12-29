@@ -6,7 +6,7 @@ import reactRefresh from 'eslint-plugin-react-refresh'
 import prettier from 'eslint-config-prettier'
 
 export default [
-  { ignores: ['dist', 'artifact', 'node_modules'] },
+  { ignores: ['dist', 'artifact', 'node_modules', '**/.wrangler'] },
   js.configs.recommended,
   {
     files: ['**/*.{js,jsx}'],

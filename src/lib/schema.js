@@ -63,3 +63,30 @@ export function validate(data) {
   }
   return null
 }
+
+const isCount = (v) => Number.isInteger(v) && v >= 0 && v <= 999
+const isName = (v) => isStr(v) && v === v.trim() && v.length <= 50
+const repeated = (list) => list.find((v, i) => list.indexOf(v) !== i)
+
+/**
+ * 관리자가 등록하는 선수 한 명을 확인합니다. 화면과 서버(worker/)가 같은 규칙을 씁니다.
+ * entry: {name, tier, results: [{n, team, teamRank, kills, deaths}]}
+ */
+export function checkEntry(entry) {
+  if (!isName(entry?.name)) return '선수 이름을 입력해 주세요.'
+  if (!Number.isInteger(entry.tier) || entry.tier < 0 || entry.tier >= TIER_COUNT)
+    return '티어를 골라 주세요.'
+  if (!Array.isArray(entry.results) || entry.results.length === 0)
+    return '대회 결과를 하나 이상 입력해 주세요.'
+
+  for (const r of entry.results) {
+    if (!Number.isInteger(r?.n) || r.n < 1) return '대회를 골라 주세요.'
+    if (!isName(r.team)) return `${r.n}회 대회의 팀 이름을 입력해 주세요.`
+    if (!Number.isInteger(r.teamRank) || r.teamRank < 1 || r.teamRank > 99)
+      return `${r.n}회 대회의 팀 등수는 1~99 사이의 정수여야 합니다.`
+    if (!isCount(r.kills) || !isCount(r.deaths))
+      return `${r.n}회 대회의 킬·데스는 0~999 사이의 정수여야 합니다.`
+  }
+  const n = repeated(entry.results.map((r) => r.n))
+  return n ? `${n}회 대회를 두 번 입력했습니다.` : null
+}
