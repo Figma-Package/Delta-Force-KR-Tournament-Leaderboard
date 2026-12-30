@@ -1,5 +1,6 @@
-import { useEffect, useId, useState } from 'react'
+import { useId, useState } from 'react'
 import { TIER_COUNT } from '../../config/constants'
+import { useUnsaved } from '../../hooks/useUnsaved'
 import { saveRound } from '../../lib/api'
 import { TIERS } from '../../lib/filters'
 import { checkRound } from '../../lib/schema'
@@ -48,16 +49,7 @@ export default function RoundForm({ round, seasons, run, setDirty, onDone }) {
   const settled = new Map(before.map((p) => [p.name, p.nextTier]))
   const names = seasons.at(-1).standings.players.map((p) => p.name)
 
-  useEffect(() => {
-    setDirty(touched)
-    if (!touched) return
-    const warn = (e) => e.preventDefault()
-    window.addEventListener('beforeunload', warn)
-    return () => {
-      window.removeEventListener('beforeunload', warn)
-      setDirty(false)
-    }
-  }, [touched, setDirty])
+  useUnsaved(touched, setDirty)
 
   function update(next) {
     setTeams(next)

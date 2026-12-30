@@ -7,7 +7,7 @@ import PlayerDetail from './components/admin/PlayerDetail'
 import PlayerForm from './components/admin/PlayerForm'
 import Players from './components/admin/Players'
 import Tournaments from './components/admin/Tournaments'
-import { Dialog, Logo, Select } from './components/ui'
+import { Dialog, Logo, MenuIcon, Select } from './components/ui'
 import { useSeasonStandings } from './hooks/useSeasonStandings'
 import { fetchLeague } from './lib/api'
 import { toSeasonOptions } from './lib/filters'
@@ -91,6 +91,7 @@ function Workspace({ auth, rows, run, onLogout }) {
               aria-current={page === item.id ? 'page' : undefined}
               onClick={() => page !== item.id && leave(() => setPage(item.id))}
             >
+              <MenuIcon name={item.id} />
               {item.label}
             </button>
           ))}
@@ -111,9 +112,11 @@ function Workspace({ auth, rows, run, onLogout }) {
                 options={toSeasonOptions(seasons)}
                 onChange={setSeasonId}
               />
-              <button type="button" className="btn primary" onClick={() => setAdding(true)}>
-                선수 등록
-              </button>
+              {page === 'dashboard' && (
+                <button type="button" className="btn primary" onClick={() => setAdding(true)}>
+                  선수 등록
+                </button>
+              )}
             </>
           )}
         </header>
@@ -127,12 +130,17 @@ function Workspace({ auth, rows, run, onLogout }) {
           />
         )}
         {page === 'players' && (
-          <Players season={season} players={standings.players} onOpen={setOpenName} />
+          <Players
+            season={season}
+            players={standings.players}
+            onOpen={setOpenName}
+            onAdd={() => setAdding(true)}
+          />
         )}
         {page === 'tournaments' && (
           <Tournaments rows={rows} seasons={seasons} run={runAndFollow} setDirty={setDirty} />
         )}
-        {page === 'notices' && <Notices notices={rows.notices} run={run} />}
+        {page === 'notices' && <Notices notices={rows.notices} run={run} setDirty={setDirty} />}
         {page === 'history' && <History auth={auth} rows={rows} run={runAndFollow} />}
       </main>
 

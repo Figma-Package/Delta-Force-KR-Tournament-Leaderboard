@@ -98,8 +98,11 @@ npm run test       # Vitest (점수 계산·URL 인코딩)
   빠진 팀·선수·날짜가 있으면 "확인할 것"에 나옵니다.
 - **선수목록**: 검색, 티어 필터, 선수 등록. 선수를 누르면 스탯과 대회 기록이 열리고 이름과 결과를 고치거나 선수를 지웁니다.
 - **대회**: 다음 대회 일정 등록, 이름·날짜·승격 인원·다시보기 주소, 팀 단위 결과 일괄 입력. 삭제는 마지막 대회만 됩니다.
-- **소식**: 공개 화면의 소식 메뉴에 올릴 글
+- **소식**: 공개 화면의 소식 메뉴에 올릴 글. 서식 편집기로 쓰고, `HTML` 단추로 소스를 직접 고칠 수 있습니다.
+  제목·굵게·목록·인용·링크 같은 글 서식만 남고 스크립트, 이미지, 표, 색은 지워집니다(`lib/richText.js`).
 - **변경 기록**: 최근 변경 100건과 되돌리기, 엑셀용 CSV와 전체 백업(JSON) 내려받기
+
+선수·대회·소식·변경 기록 표는 10개씩 나눠 보여줍니다(`hooks/usePaging.js`).
 
 선수를 등록할 때 이름과 첫 참가 티어, 그리고 대회마다 팀 이름·팀 등수·킬·데스를 입력합니다.
 저장하는 즉시 점수·통합 순위·승격·강등이 다시 계산됩니다. 방문자는 새로고침하거나 탭으로 돌아올 때 새 순위를 봅니다.
@@ -148,13 +151,16 @@ src/
   lib/api.js                전적 서버 호출
   lib/league.js             서버의 선수별 결과 → 대회별 누적 순위
   lib/format.js             표에 찍을 숫자 자릿수
+  lib/richText.js           소식 HTML에서 허용한 태그만 남김
 
   hooks/useLeague.js        최신 전적, 또는 옛 해시 링크의 기록
   hooks/useRankFlip.js      순위가 바뀐 행을 새 자리로 움직임
   hooks/useSeasonStandings.js  보고 있는 시즌과 그 계산 결과
+  hooks/usePaging.js        목록을 10개씩 나눔
+  hooks/useUnsaved.js       저장하지 않은 입력을 버리기 전에 물음
   hooks/usePlayerFilters.js    필터 상태 한 덩어리 + 걸러진 목록
 
-  components/ui/            도메인을 모르는 재사용 부품 (Select · Avatar · Logo · icons)
+  components/ui/            도메인을 모르는 재사용 부품 (Select · Pager · HtmlEditor · RichText · Avatar · Logo · icons)
   components/               Hero · SiteHeader · TopBar · Leaderboard · Matches · DataBoard · NextSeason · News · TierBadge
   components/admin/         Login · Dashboard · Players · PlayerDetail · PlayerForm · Tournaments · RoundForm · Notices · History
   components/fx/            첫 방문 3D 스플래시, 첫 화면 불티 (three)

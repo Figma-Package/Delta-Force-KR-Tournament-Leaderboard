@@ -4,6 +4,17 @@
  */
 export { default as Avatar } from './Avatar'
 export { default as Dialog } from './Dialog'
+export { default as HtmlEditor } from './HtmlEditor'
 export { default as Logo } from './Logo'
+export { default as Pager } from './Pager'
+export { default as RichText } from './RichText'
 export { default as Select } from './Select'
-export { ArrowLeft, ChevronDown, CloseIcon, MoveMark, SearchIcon, TrophyIcon } from './icons'
+export {
+  ArrowLeft,
+  ChevronDown,
+  CloseIcon,
+  MenuIcon,
+  MoveMark,
+  SearchIcon,
+  TrophyIcon,
+} from './icons'

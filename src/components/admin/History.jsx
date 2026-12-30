@@ -1,6 +1,10 @@
 import { useEffect, useState } from 'react'
+import { usePaging } from '../../hooks/usePaging'
 import { fetchLogs, restore } from '../../lib/api'
 import { stamp, toCsv } from '../../lib/format'
+import { Pager } from '../ui'
+
+const NONE = []
 
 function download(name, text, type) {
   const url = URL.createObjectURL(new Blob([text], { type }))
@@ -13,6 +17,7 @@ export default function History({ auth, rows, run }) {
   const [logs, setLogs] = useState(null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const { visible, pager } = usePaging(logs ?? NONE)
 
   useEffect(() => {
     let stale = false
@@ -73,32 +78,54 @@ export default function History({ auth, rows, run }) {
         </div>
       </section>
 
-      <section className="panel">
-        <h2>변경 기록</h2>
-        <p className="notice err" role="alert">
-          {error}
-        </p>
-        {logs === null && !error && <p className="hint">불러오는 중</p>}
-        {logs?.length === 0 && <p className="hint">저장하거나 삭제하면 여기에 남습니다.</p>}
-        <ul className="rows loglist">
-          {logs?.map((log, i) => (
-            <li key={log.id}>
-              <div>
-                <b>{log.action}</b>
-                <span className="sub">{stamp(log.at, true)}</span>
-              </div>
-              <button
-                type="button"
-                className="btn end"
-                disabled={busy}
-                aria-label={`"${log.action}" 이전으로 되돌리기`}
-                onClick={() => goBack(log, i)}
-              >
-                되돌리기
-              </button>
-            </li>
-          ))}
-        </ul>
+      <p className="notice err" role="alert">
+        {error}
+      </p>
+      <section className="board">
+        <header className="boardhead">
+          <h2>
+            변경 기록 <span className="num">{logs?.length}</span>
+          </h2>
+        </header>
+        {logs === null && !error && <p className="empty">불러오는 중</p>}
+        {logs?.length === 0 && <p className="empty">저장하거나 삭제하면 여기에 남습니다.</p>}
+        {visible.length > 0 && (
+          <div className="tablewrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>변경 내용</th>
+                  <th>일시</th>
+                  <th className="r">관리</th>
+                </tr>
+              </thead>
+              <tbody>
+                {visible.map((log) => (
+                  <tr key={log.id}>
+                    <td className="wide">
+                      <b>{log.action}</b>
+                    </td>
+                    <td className="num">{stamp(log.at, true)}</td>
+                    <td>
+                      <div className="rowactions">
+                        <button
+                          type="button"
+                          className="btn"
+                          disabled={busy}
+                          aria-label={`"${log.action}" 이전으로 되돌리기`}
+                          onClick={() => goBack(log, logs.indexOf(log))}
+                        >
+                          되돌리기
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+        <Pager {...pager} />
       </section>
     </>
   )

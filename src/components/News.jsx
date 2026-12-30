@@ -1,4 +1,5 @@
 import { stamp } from '../lib/format'
+import { RichText } from './ui'
 
 /** 최근 글이 위에 오고, 가장 최근 글은 펼쳐 둡니다. */
 export default function News({ notices }) {
@@ -15,7 +16,7 @@ export default function News({ notices }) {
                 <span>{notice.title}</span>
                 <time>{stamp(notice.createdAt)}</time>
               </summary>
-              <p>{notice.body}</p>
+              <RichText html={notice.body} />
             </details>
           ))}
         </div>

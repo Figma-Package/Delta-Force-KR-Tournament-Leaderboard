@@ -1,0 +1,45 @@
+/* 소식 본문. 공개 화면과 관리자 편집기가 함께 써서 쓰는 모양 그대로 보입니다. */
+
+.prose {
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.prose > * + * {
+  margin-top: 0.5rem;
+}
+.prose :is(h2, h3) {
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+}
+.prose h2 {
+  font-size: 1.375rem;
+  font-weight: 700;
+}
+.prose h3 {
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+.prose * + :is(h2, h3) {
+  margin-top: 1.5rem;
+}
+.prose strong {
+  font-weight: 700;
+}
+.prose :is(ul, ol) {
+  padding-left: 1.375rem;
+}
+.prose blockquote {
+  padding: 0.75rem 1rem;
+  color: var(--ink-2);
+  background: var(--panel-2);
+  border-radius: var(--radius-s);
+}
+.prose a {
+  color: var(--accent);
+  text-underline-offset: 3px;
+}
+.prose hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin-block: 1.5rem;
+}

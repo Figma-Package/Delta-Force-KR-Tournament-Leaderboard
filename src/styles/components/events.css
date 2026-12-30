@@ -232,12 +232,9 @@
   font-weight: 500;
   color: var(--ink-2);
 }
-.news details p {
+.news .prose {
   max-width: 68ch;
   padding-bottom: 1.5rem;
-  line-height: 1.7;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
 }
 @media (max-width: 480px) {
   .news {

@@ -2,7 +2,7 @@ import { f1, f2, killDeath } from '../../lib/format'
 import { findIssues } from '../../lib/league'
 import { TrophyIcon } from '../ui'
 
-const RECENT = 8
+const RECENT = 5
 const TOP = 5
 
 export default function Dashboard({ season, standings, onOpen, onFix }) {
@@ -57,40 +57,71 @@ export default function Dashboard({ season, standings, onOpen, onFix }) {
         ))}
       </dl>
 
-      <section className="panel">
-        <h2>상위 {TOP}명</h2>
-        <ol className="rows">
-          {players.slice(0, TOP).map((p) => (
-            <li key={p.name}>
-              <span className="num pos">{p.rank}</span>
-              <button type="button" className="pname" onClick={() => onOpen(p.name)}>
-                {p.name}
-              </button>
-              <span className="sub">{p.team}</span>
-              <span className="num end">{f1(p.score)}</span>
-            </li>
-          ))}
-        </ol>
+      <section className="board">
+        <header className="boardhead">
+          <h2>상위 {TOP}명</h2>
+        </header>
+        <div className="tablewrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>선수</th>
+                <th>팀</th>
+                <th className="r">점수</th>
+              </tr>
+            </thead>
+            <tbody>
+              {players.slice(0, TOP).map((p) => (
+                <tr key={p.name}>
+                  <td className="rank num">{p.rank}</td>
+                  <td>
+                    <button type="button" className="pname" onClick={() => onOpen(p.name)}>
+                      {p.name}
+                    </button>
+                  </td>
+                  <td>{p.team}</td>
+                  <td className="r score num">{f1(p.score)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </section>
 
-      <section className="panel">
-        <h2>최근 저장한 결과</h2>
+      <section className="board">
+        <header className="boardhead">
+          <h2>최근 저장한 결과</h2>
+        </header>
         {recent.length === 0 ? (
-          <p className="hint">대회 결과를 입력하면 여기에 표시됩니다.</p>
+          <p className="empty">대회 결과를 입력하면 여기에 표시됩니다.</p>
         ) : (
-          <ul className="rows">
-            {recent.map((r) => (
-              <li key={r.name}>
-                <button type="button" className="pname" onClick={() => onOpen(r.name)}>
-                  {r.name}
-                </button>
-                <span className="sub">
-                  {r.team} {r.teamRank}등
-                </span>
-                <span className="num end">{killDeath(r)}</span>
-              </li>
-            ))}
-          </ul>
+          <div className="tablewrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>선수</th>
+                  <th>팀</th>
+                  <th className="r">팀 등수</th>
+                  <th className="r">킬 / 데스</th>
+                </tr>
+              </thead>
+              <tbody>
+                {recent.map((r) => (
+                  <tr key={r.name}>
+                    <td>
+                      <button type="button" className="pname" onClick={() => onOpen(r.name)}>
+                        {r.name}
+                      </button>
+                    </td>
+                    <td>{r.team}</td>
+                    <td className="r num">{r.teamRank}등</td>
+                    <td className="r num">{killDeath(r)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </section>
     </div>

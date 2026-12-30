@@ -133,10 +133,15 @@ export function checkTournament(t) {
   return null
 }
 
+const MAX_BODY = 20000
+
+/** body는 HTML입니다. 태그만 있고 글자가 없으면 빈 글로 봅니다. */
 export function checkNotice(notice) {
   if (!isStr(notice?.title?.trim?.()) || notice.title.length > 100)
     return '제목을 100자 안으로 입력해 주세요.'
-  if (!isStr(notice.body?.trim?.()) || notice.body.length > 5000)
-    return '내용을 5000자 안으로 입력해 주세요.'
+  if (typeof notice.body !== 'string' || !notice.body.replace(/<[^>]*>|&nbsp;/g, '').trim())
+    return '내용을 입력해 주세요.'
+  if (notice.body.length > MAX_BODY)
+    return `내용이 너무 깁니다. 서식을 포함해 ${MAX_BODY}자 안으로 줄여 주세요.`
   return null
 }

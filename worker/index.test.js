@@ -202,6 +202,10 @@ describe('전적 서버', () => {
     expect(
       (await call('POST', '/notices', { ...AUTH, body: { ...notice, title: ' ' } })).status
     ).toBe(400)
+    expect(
+      (await call('POST', '/notices', { ...AUTH, body: { ...notice, body: '<p>&nbsp;<br></p>' } }))
+        .status
+    ).toBe(400)
     await call('POST', '/notices', { ...AUTH, body: notice })
     const [saved] = (await league()).notices
     expect(saved).toMatchObject(notice)

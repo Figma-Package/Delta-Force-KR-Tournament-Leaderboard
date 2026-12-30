@@ -1,10 +1,11 @@
 import { useState } from 'react'
+import { usePaging } from '../../hooks/usePaging'
 import { removeTournament, saveTournament } from '../../lib/api'
 import { day } from '../../lib/format'
 import { findIssues, upcomingOf } from '../../lib/league'
 import { checkTournament, MAX_PROMOTE } from '../../lib/schema'
 import { DEFAULT_PROMOTE } from '../../config/constants'
-import { Dialog, Select } from '../ui'
+import { Dialog, Pager, Select } from '../ui'
 import RoundForm from './RoundForm'
 
 const PROMOTES = Array.from({ length: MAX_PROMOTE + 1 }, (_, n) => ({
@@ -84,6 +85,7 @@ export default function Tournaments({ rows, seasons, run, setDirty }) {
   const rounds = [...played, ...upcomingOf(rows)].reverse()
   const last = rounds[0]?.n ?? 0
   const enterable = played.length + 1
+  const { visible, setPage, pager } = usePaging(rounds)
 
   if (entering)
     return (
@@ -107,72 +109,113 @@ export default function Tournaments({ rows, seasons, run, setDirty }) {
       <p className="notice err" role="alert">
         {error}
       </p>
-      <div className="actions">
-        <button
-          type="button"
-          className="btn primary"
-          onClick={() => setInfo({ n: last + 1, label: `${last + 1}회 대회` })}
-        >
-          {last + 1}회 대회 등록
-        </button>
-      </div>
-
-      {rounds.length === 0 && (
-        <p className="panel hint">
-          아직 대회가 없습니다. 대회를 등록하면 결과를 입력할 수 있습니다.
-        </p>
-      )}
-      <ul className="cards">
-        {rounds.map((round) => {
-          const issues = round.standings ? findIssues(round) : []
-          return (
-            <li key={round.n} className="panel round">
-              <div>
-                <h2>
-                  {round.label}
-                  <span className={round.standings ? 'chip' : 'chip soon'}>
-                    {round.standings ? '결과 등록' : '예정'}
-                  </span>
-                </h2>
-                <p className="sub">
-                  {round.heldOn ? day(round.heldOn) : '날짜 미정'}
-                  {round.standings && `, ${round.teams.length}팀 ${round.records.length}명`}
-                </p>
-                {issues.length > 0 && (
-                  <ul className="issues">
-                    {issues.map((text) => (
-                      <li key={text}>{text}</li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-              <div className="actions">
-                {round.n <= enterable && (
-                  <button
-                    type="button"
-                    className={round.standings ? 'btn' : 'btn primary'}
-                    onClick={() => setEntering(round)}
-                  >
-                    {round.standings ? '결과 수정' : '결과 입력'}
-                  </button>
-                )}
-                <button type="button" className="btn" onClick={() => setInfo(round)}>
-                  정보 수정
-                </button>
-                {round.n === last && (
-                  <button type="button" className="btn danger" onClick={() => drop(round)}>
-                    삭제
-                  </button>
-                )}
-              </div>
-            </li>
-          )
-        })}
-      </ul>
+      <section className="board">
+        <header className="boardhead">
+          <h2>
+            전체 <span className="num">{rounds.length}</span>
+          </h2>
+          <button
+            type="button"
+            className="btn primary"
+            onClick={() => setInfo({ n: last + 1, label: `${last + 1}회 대회` })}
+          >
+            {last + 1}회 대회 등록
+          </button>
+        </header>
+        {rounds.length === 0 ? (
+          <p className="empty">아직 대회가 없습니다. 대회를 등록하면 결과를 입력할 수 있습니다.</p>
+        ) : (
+          <div className="tablewrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>대회</th>
+                  <th>상태</th>
+                  <th>날짜</th>
+                  <th className="r">참가</th>
+                  <th className="r">승격·강등</th>
+                  <th className="r">관리</th>
+                </tr>
+              </thead>
+              <tbody>
+                {visible.map((round) => {
+                  const issues = round.standings ? findIssues(round) : []
+                  return (
+                    <tr key={round.n}>
+                      <td className="wide">
+                        <b>{round.label}</b>
+                        {issues.length > 0 && (
+                          <ul className="issues">
+                            {issues.map((text) => (
+                              <li key={text}>{text}</li>
+                            ))}
+                          </ul>
+                        )}
+                      </td>
+                      <td>
+                        <span className={round.standings ? 'chip' : 'chip soon'}>
+                          {round.standings ? '결과 등록' : '예정'}
+                        </span>
+                      </td>
+                      <td className="num">{round.heldOn ? day(round.heldOn) : '미정'}</td>
+                      <td className="r num">
+                        {round.standings
+                          ? `${round.teams.length}팀 ${round.records.length}명`
+                          : '–'}
+                      </td>
+                      <td className="r num">{round.promote ?? DEFAULT_PROMOTE}명</td>
+                      <td>
+                        <div className="rowactions">
+                          {round.n <= enterable && (
+                            <button
+                              type="button"
+                              className={round.standings ? 'btn' : 'btn primary'}
+                              aria-label={`${round.label} ${round.standings ? '결과 수정' : '결과 입력'}`}
+                              onClick={() => setEntering(round)}
+                            >
+                              {round.standings ? '결과 수정' : '결과 입력'}
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            className="btn"
+                            aria-label={`${round.label} 정보 수정`}
+                            onClick={() => setInfo(round)}
+                          >
+                            정보 수정
+                          </button>
+                          {round.n === last && (
+                            <button
+                              type="button"
+                              className="btn danger"
+                              aria-label={`${round.label} 삭제`}
+                              onClick={() => drop(round)}
+                            >
+                              삭제
+                            </button>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+        <Pager {...pager} />
+      </section>
 
       {info && (
         <Dialog title={info.n > last ? '대회 등록' : '대회 정보'} onClose={() => setInfo(null)}>
-          <InfoForm round={info} run={run} onSaved={() => setInfo(null)} />
+          <InfoForm
+            round={info}
+            run={run}
+            onSaved={() => {
+              if (info.n > last) setPage(0)
+              setInfo(null)
+            }}
+          />
         </Dialog>
       )}
     </>
