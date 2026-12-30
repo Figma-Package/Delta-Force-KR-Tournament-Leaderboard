@@ -58,6 +58,7 @@ describe('buildLeague', () => {
   it('킬·데스는 누적하고 팀 순위 보너스는 평균 냅니다', () => {
     const p = find(second, '창근')
     expect([p.kills, p.deaths, p.played, p.wins]).toEqual([40, 10, 2, 1])
+    expect(p.round).toEqual({ kills: 40, deaths: 4, kd: 10 })
     // 누적 K/D 4 × 10 + (1회 4점 + 2회 4점) ÷ 2
     expect(p.score).toBe(44)
     expect(p.previousRank).toBe(21)

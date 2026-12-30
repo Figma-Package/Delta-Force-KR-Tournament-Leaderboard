@@ -83,12 +83,12 @@ function Row({ p, won, topScore, onOpen }) {
         {/* 1위 점수를 가득 찬 길이로 둔 막대 */}
         <span className="scorebar" style={{ '--fill': topScore > 0 ? p.score / topScore : 0 }} />
       </td>
-      <td className="c kd num" title={`${p.kills}킬 ${p.deaths}데스`}>
-        <span className="k">{p.kills}</span>
+      <td className="c kd num" title={`${p.round.kills}킬 ${p.round.deaths}데스`}>
+        <span className="k">{p.round.kills}</span>
         <span className="slash">/</span>
-        <span className="d">{p.deaths}</span>
+        <span className="d">{p.round.deaths}</span>
       </td>
-      <td className="r ratio num">{f2(p.kd)}</td>
+      <td className="r ratio num">{f2(p.round.kd)}</td>
       <td className={clsx('c movecell', p.move)}>
         <span className="moveinner">
           <MoveMark move={p.move} />

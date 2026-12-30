@@ -27,11 +27,11 @@ export default function Hero({ standings, onOpen }) {
               </div>
               <div>
                 <dt>K/D</dt>
-                <dd>{f2(p.kd)}</dd>
+                <dd>{f2(p.round.kd)}</dd>
               </div>
               <div>
                 <dt>킬 / 데스</dt>
-                <dd>{killDeath(p)}</dd>
+                <dd>{killDeath(p.round)}</dd>
               </div>
             </dl>
           </li>

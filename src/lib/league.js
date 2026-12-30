@@ -29,6 +29,7 @@ export function toTournaments({ roster, results, tournaments = [] }) {
  *   roster에는 그때까지 나온 선수 모두가 마지막으로 참가한 대회의 모습으로 있습니다.
  * - 순위는 누적 점수로 매깁니다. 점수 = 누적 K/D × 10 + 참가한 대회의 팀 순위 보너스 평균.
  *   보너스를 더하지 않고 평균 내는 이유는, 많이 나온 선수가 저절로 앞서지 않게 하려는 것입니다.
+ * - 선수의 kills·deaths·kd는 누적이고, round에는 그 대회만의 값이 있습니다.
  */
 export function buildLeague(tournaments) {
   const career = new Map()
@@ -75,6 +76,7 @@ export function buildLeague(tournaments) {
         return {
           ...c,
           kd,
+          round: { kills: now.kills, deaths: now.deaths, kd: now.kd },
           score: kd * KD_WEIGHT + c.bonus / c.played,
           tier: now.tier,
           nextTier: c.tier,
