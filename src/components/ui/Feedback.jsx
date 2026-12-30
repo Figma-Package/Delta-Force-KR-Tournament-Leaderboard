@@ -1,4 +1,5 @@
 import clsx from 'clsx'
+import { Check, CircleAlert, CircleCheck, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { FeedbackContext } from '../../hooks/useFeedback'
 import Dialog from './Dialog'
@@ -23,6 +24,7 @@ function Toast({ text, bad, onDone }) {
       className={clsx('toast', bad && 'bad')}
       role={bad ? 'alert' : 'status'}
     >
+      {bad ? <CircleAlert size={18} /> : <CircleCheck size={18} />}
       {text}
     </p>
   )
@@ -56,14 +58,14 @@ export default function Feedback({ children }) {
           {question.body && <p className="askbody">{question.body}</p>}
           <div className="formactions">
             <button type="button" className="btn" onClick={() => answer(false)}>
-              취소
+              <X /> 취소
             </button>
             <button
               type="button"
               className={clsx('btn', question.danger ? 'danger solid' : 'primary')}
               onClick={() => answer(true)}
             >
-              {question.action}
+              <Check /> {question.action}
             </button>
           </div>
         </Dialog>

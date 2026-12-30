@@ -159,7 +159,7 @@ src/
   hooks/useUnsaved.js       저장하지 않은 입력을 버리기 전에 물음
   hooks/usePlayerFilters.js    필터 상태 한 덩어리 + 걸러진 목록
 
-  components/ui/            도메인을 모르는 재사용 부품 (Select · Combobox · Feedback · DateSelect · Pager · Avatar · Logo · icons)
+  components/ui/            도메인을 모르는 재사용 부품 (Select · Combobox · Feedback · DateSelect · Pager · Avatar · Logo · IconButton · icons), 일반 아이콘은 lucide-react
   components/               Hero · SiteHeader · TopBar · Leaderboard · Matches · NextSeason · TierBadge
   components/admin/         Login · Dashboard · Players · PlayerDetail · PlayerForm · Tournaments · RoundForm · History
   components/fx/            첫 방문 3D 스플래시, 첫 화면 불티 (three)

@@ -36,9 +36,3 @@
   opacity: 0.35;
   cursor: default;
 }
-.pager .pageprev .ico {
-  transform: rotate(90deg);
-}
-.pager .pagenext .ico {
-  transform: rotate(-90deg);
-}

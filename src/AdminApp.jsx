@@ -1,3 +1,11 @@
+import {
+  History as HistoryIcon,
+  LayoutDashboard,
+  LogOut,
+  Trophy,
+  UserPlus,
+  Users,
+} from 'lucide-react'
 import { useMemo, useState } from 'react'
 import Dashboard from './components/admin/Dashboard'
 import History from './components/admin/History'
@@ -6,7 +14,7 @@ import PlayerDetail from './components/admin/PlayerDetail'
 import PlayerForm from './components/admin/PlayerForm'
 import Players from './components/admin/Players'
 import Tournaments from './components/admin/Tournaments'
-import { Dialog, Feedback, Logo, MenuIcon, Select } from './components/ui'
+import { Dialog, Feedback, Logo, Select } from './components/ui'
 import { useFeedback } from './hooks/useFeedback'
 import { useSeasonStandings } from './hooks/useSeasonStandings'
 import { fetchLeague, removePlayer } from './lib/api'
@@ -15,10 +23,10 @@ import { DISCARD } from './lib/messages'
 import { buildLeague, toTournaments } from './lib/league'
 
 const PAGES = [
-  { id: 'dashboard', label: '대시보드' },
-  { id: 'players', label: '선수목록' },
-  { id: 'tournaments', label: '대회' },
-  { id: 'history', label: '변경 기록' },
+  { id: 'dashboard', label: '대시보드', Icon: LayoutDashboard },
+  { id: 'players', label: '선수목록', Icon: Users },
+  { id: 'tournaments', label: '대회', Icon: Trophy },
+  { id: 'history', label: '변경 기록', Icon: HistoryIcon },
 ]
 
 /** /admin/ 주소의 화면. 공개 화면에는 이곳으로 오는 링크를 두지 않습니다. */
@@ -116,13 +124,13 @@ function Workspace({ auth, rows, run, onLogout }) {
               aria-current={page === item.id ? 'page' : undefined}
               onClick={() => page !== item.id && leave(() => setPage(item.id))}
             >
-              <MenuIcon name={item.id} />
+              <item.Icon size={20} />
               {item.label}
             </button>
           ))}
         </nav>
         <button type="button" className="btn logout" onClick={() => leave(onLogout)}>
-          로그아웃
+          <LogOut /> 로그아웃
         </button>
       </aside>
 
@@ -138,7 +146,7 @@ function Workspace({ auth, rows, run, onLogout }) {
                 onChange={setSeasonId}
               />
               <button type="button" className="btn primary" onClick={() => setAdding(true)}>
-                선수 등록
+                <UserPlus /> 선수 등록
               </button>
             </>
           )}

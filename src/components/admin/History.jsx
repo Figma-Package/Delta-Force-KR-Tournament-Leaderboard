@@ -1,9 +1,10 @@
+import { DatabaseBackup, FileSpreadsheet, Undo2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useFeedback } from '../../hooks/useFeedback'
 import { usePaging } from '../../hooks/usePaging'
 import { fetchLogs, restore } from '../../lib/api'
 import { stamp, toCsv } from '../../lib/format'
-import { Pager } from '../ui'
+import { IconButton, Pager } from '../ui'
 
 const NONE = []
 
@@ -74,7 +75,7 @@ export default function History({ auth, rows, run }) {
         </div>
         <div className="actions">
           <button type="button" className="btn" onClick={exportCsv}>
-            엑셀용 CSV
+            <FileSpreadsheet /> 엑셀용 CSV
           </button>
           <button
             type="button"
@@ -83,7 +84,7 @@ export default function History({ auth, rows, run }) {
               save(`전체백업-${today()}.json`, JSON.stringify(rows, null, 2), 'application/json')
             }
           >
-            전체 백업
+            <DatabaseBackup /> 전체 백업
           </button>
         </div>
       </section>
@@ -118,15 +119,12 @@ export default function History({ auth, rows, run }) {
                     <td className="num">{stamp(log.at, true)}</td>
                     <td>
                       <div className="rowactions">
-                        <button
-                          type="button"
-                          className="btn"
+                        <IconButton
+                          icon={Undo2}
+                          label={`"${log.action}" 이전으로 되돌리기`}
                           disabled={busy}
-                          aria-label={`"${log.action}" 이전으로 되돌리기`}
                           onClick={() => goBack(log, logs.indexOf(log))}
-                        >
-                          되돌리기
-                        </button>
+                        />
                       </div>
                     </td>
                   </tr>

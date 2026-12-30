@@ -1,3 +1,4 @@
+import { Check, Plus, Trash2, X } from 'lucide-react'
 import { useState } from 'react'
 import { TIER_COUNT } from '../../config/constants'
 import { useFeedback } from '../../hooks/useFeedback'
@@ -6,7 +7,7 @@ import { saveRound } from '../../lib/api'
 import { seedTiers } from '../../lib/league'
 import { DISCARD } from '../../lib/messages'
 import { checkRound } from '../../lib/schema'
-import { Combobox } from '../ui'
+import { Combobox, IconButton } from '../ui'
 
 const emptyPlayer = () => ({ name: '', kills: '', deaths: '' })
 const emptyTeam = (rank) => ({
@@ -140,14 +141,11 @@ export default function RoundForm({ round, seasons, everyone, run, setDirty, onD
                   onChange={(e) => changeTeam(at, { name: e.target.value })}
                 />
               </label>
-              <button
-                type="button"
-                className="btn"
-                aria-label={`${team.name || `${at + 1}번째 팀`} 빼기`}
+              <IconButton
+                icon={X}
+                label={`${team.name || `${at + 1}번째 팀`} 빼기`}
                 onClick={() => update(teams.filter((_, i) => i !== at))}
-              >
-                빼기
-              </button>
+              />
             </div>
 
             <div className="lines">
@@ -192,7 +190,7 @@ export default function RoundForm({ round, seasons, everyone, run, setDirty, onD
         className="btn"
         onClick={() => update([...teams, emptyTeam(teams.length + 1)])}
       >
-        팀 추가
+        <Plus /> 팀 추가
       </button>
 
       <div className="savebar">
@@ -200,7 +198,7 @@ export default function RoundForm({ round, seasons, everyone, run, setDirty, onD
           {error}
         </p>
         <button type="button" className="btn danger" onClick={onDrop}>
-          대회 삭제
+          <Trash2 /> 대회 삭제
         </button>
         <button
           type="button"
@@ -209,10 +207,10 @@ export default function RoundForm({ round, seasons, everyone, run, setDirty, onD
             if (!touched || (await ask(DISCARD))) onDone()
           }}
         >
-          취소
+          <X /> 취소
         </button>
         <button className="btn primary" disabled={busy}>
-          {busy ? '저장 중' : '결과 저장'}
+          <Check /> {busy ? '저장 중' : '결과 저장'}
         </button>
       </div>
     </form>

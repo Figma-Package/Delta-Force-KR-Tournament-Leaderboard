@@ -1,3 +1,4 @@
+import { Check, Trash2, X } from 'lucide-react'
 import { useState } from 'react'
 import { addPlayer, updatePlayer } from '../../lib/api'
 import { checkName } from '../../lib/schema'
@@ -44,14 +45,14 @@ export default function PlayerForm({ player, run, onSaved, onCancel, onDrop }) {
       <div className="formactions">
         {onDrop && (
           <button type="button" className="btn danger" onClick={onDrop}>
-            선수 삭제
+            <Trash2 /> 선수 삭제
           </button>
         )}
         <button type="button" className="btn" onClick={onCancel}>
-          취소
+          <X /> 취소
         </button>
         <button className="btn primary" disabled={busy || name.trim() === player?.name}>
-          {busy ? '저장 중' : player ? '저장' : '등록'}
+          <Check /> {busy ? '저장 중' : player ? '저장' : '등록'}
         </button>
       </div>
     </form>

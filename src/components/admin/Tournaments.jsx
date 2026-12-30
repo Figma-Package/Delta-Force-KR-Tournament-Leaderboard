@@ -1,3 +1,12 @@
+import {
+  CalendarCog,
+  CalendarPlus,
+  Check,
+  ClipboardPen,
+  ClipboardPlus,
+  Trash2,
+  X,
+} from 'lucide-react'
 import { useState } from 'react'
 import { useFeedback } from '../../hooks/useFeedback'
 import { usePaging } from '../../hooks/usePaging'
@@ -6,7 +15,7 @@ import { day } from '../../lib/format'
 import { findIssues, upcomingOf } from '../../lib/league'
 import { checkTournament, MAX_PROMOTE } from '../../lib/schema'
 import { DEFAULT_PROMOTE } from '../../config/constants'
-import { DateSelect, Dialog, Pager, Select } from '../ui'
+import { DateSelect, Dialog, IconButton, Pager, Select } from '../ui'
 import RoundForm from './RoundForm'
 
 const PROMOTES = Array.from({ length: MAX_PROMOTE + 1 }, (_, n) => ({
@@ -74,14 +83,14 @@ function InfoForm({ round, run, onSaved, onCancel, onDrop }) {
       <div className="formactions">
         {onDrop && (
           <button type="button" className="btn danger" onClick={onDrop}>
-            대회 삭제
+            <Trash2 /> 대회 삭제
           </button>
         )}
         <button type="button" className="btn" onClick={onCancel}>
-          취소
+          <X /> 취소
         </button>
         <button className="btn primary" disabled={busy}>
-          {busy ? '저장 중' : '저장'}
+          <Check /> {busy ? '저장 중' : '저장'}
         </button>
       </div>
     </form>
@@ -146,7 +155,7 @@ export default function Tournaments({ everyone, rows, seasons, run, setDirty }) 
             className="btn primary"
             onClick={() => setInfo({ n: last + 1, label: `${last + 1}회 대회` })}
           >
-            {last + 1}회 대회 등록
+            <CalendarPlus /> {last + 1}회 대회 등록
           </button>
         </header>
         {rounds.length === 0 ? (
@@ -194,31 +203,24 @@ export default function Tournaments({ everyone, rows, seasons, run, setDirty }) 
                       <td>
                         <div className="rowactions">
                           {round.n <= enterable && (
-                            <button
-                              type="button"
-                              className={round.standings ? 'btn' : 'btn primary'}
-                              aria-label={`${round.label} ${round.standings ? '결과 수정' : '결과 입력'}`}
+                            <IconButton
+                              icon={round.standings ? ClipboardPen : ClipboardPlus}
+                              label={`${round.label} ${round.standings ? '결과 수정' : '결과 입력'}`}
+                              className={round.standings ? '' : 'primary'}
                               onClick={() => setEntering(round)}
-                            >
-                              {round.standings ? '결과 수정' : '결과 입력'}
-                            </button>
+                            />
                           )}
-                          <button
-                            type="button"
-                            className="btn"
-                            aria-label={`${round.label} 정보 수정`}
+                          <IconButton
+                            icon={CalendarCog}
+                            label={`${round.label} 정보 수정`}
                             onClick={() => setInfo(round)}
-                          >
-                            정보 수정
-                          </button>
-                          <button
-                            type="button"
-                            className="btn danger"
-                            aria-label={`${round.label} 삭제`}
+                          />
+                          <IconButton
+                            icon={Trash2}
+                            label={`${round.label} 삭제`}
+                            className="danger"
                             onClick={() => drop(round)}
-                          >
-                            삭제
-                          </button>
+                          />
                         </div>
                       </td>
                     </tr>

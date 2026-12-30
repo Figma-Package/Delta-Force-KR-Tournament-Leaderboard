@@ -1,6 +1,7 @@
+import { Search } from 'lucide-react'
 import { MOVE, VIEW } from '../config/constants'
 import { MOVE_OPTIONS, TIER_OPTIONS, toSeasonOptions } from '../lib/filters'
-import { MoveMark, SearchIcon, Select } from './ui'
+import { MoveMark, Select } from './ui'
 
 /**
  * 시즌 선택 · 필터 · 요약 · 검색을 담는 줄.
@@ -58,7 +59,7 @@ export default function TopBar({
       </div>
 
       <div className="search">
-        <SearchIcon />
+        <Search className="search-ico" size={15} />
         <input
           type="search"
           placeholder="선수 이름 검색"

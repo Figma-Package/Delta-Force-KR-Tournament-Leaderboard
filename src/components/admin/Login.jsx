@@ -1,3 +1,4 @@
+import { LogIn } from 'lucide-react'
 import { useState } from 'react'
 import { fetchLeague, login, toAuth } from '../../lib/api'
 import { Logo } from '../ui'
@@ -52,7 +53,7 @@ export default function Login({ onLogin }) {
           {error}
         </p>
         <button className="btn primary" disabled={busy}>
-          {busy ? '확인 중' : '로그인'}
+          <LogIn /> {busy ? '확인 중' : '로그인'}
         </button>
         <a href="../">랭킹보드로 돌아가기</a>
       </form>

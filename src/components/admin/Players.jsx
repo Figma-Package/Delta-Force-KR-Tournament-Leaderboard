@@ -1,3 +1,4 @@
+import { Pencil, Search, Trash2, UserPlus } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { VIEW } from '../../config/constants'
 import { usePaging } from '../../hooks/usePaging'
@@ -6,7 +7,7 @@ import { useRankFlip } from '../../hooks/useRankFlip'
 import { TIER_OPTIONS, toSeasonOptions } from '../../lib/filters'
 import { f1, f2, killDeath } from '../../lib/format'
 import TierBadge from '../TierBadge'
-import { Pager, SearchIcon, Select, TrophyIcon } from '../ui'
+import { IconButton, Pager, Select, TrophyIcon } from '../ui'
 
 const ALL = 'all'
 
@@ -32,7 +33,7 @@ export default function Players({ seasons, everyone, onOpen, onAdd, onDrop }) {
           전체 <span className="num">{matched.length}</span>
         </h2>
         <div className="search">
-          <SearchIcon />
+          <Search className="search-ico" size={15} />
           <input
             type="search"
             placeholder="선수 이름, 팀 검색"
@@ -57,7 +58,7 @@ export default function Players({ seasons, everyone, onOpen, onAdd, onDrop }) {
           onChange={(v) => filter('tier', v)}
         />
         <button type="button" className="btn primary" onClick={onAdd}>
-          선수 등록
+          <UserPlus /> 선수 등록
         </button>
       </header>
 
@@ -104,20 +105,16 @@ export default function Players({ seasons, everyone, onOpen, onAdd, onDrop }) {
                 <td className="r num">{p.played > 0 ? `${p.played}회` : '참가 전'}</td>
                 <td>
                   <div className="rowactions">
-                    <button type="button" className="btn" aria-label={`${p.name} 수정`}>
-                      수정
-                    </button>
-                    <button
-                      type="button"
-                      className="btn danger"
-                      aria-label={`${p.name} 삭제`}
+                    <IconButton icon={Pencil} label={`${p.name} 수정`} />
+                    <IconButton
+                      icon={Trash2}
+                      label={`${p.name} 삭제`}
+                      className="danger"
                       onClick={(e) => {
                         e.stopPropagation() // 행을 누르면 선수 정보가 열립니다.
                         onDrop(p.name)
                       }}
-                    >
-                      삭제
-                    </button>
+                    />
                   </div>
                 </td>
               </tr>

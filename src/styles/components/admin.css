@@ -89,6 +89,10 @@ html:has(.admin) {
 }
 
 .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
   min-height: 2.5rem;
   font: 600 0.875rem/1 var(--sans);
   color: var(--ink-2);
@@ -101,6 +105,15 @@ html:has(.admin) {
   transition:
     background-color var(--speed) ease,
     transform var(--speed) var(--ease-out);
+}
+.btn svg {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+}
+.btn.icon {
+  width: 2.5rem;
+  padding: 0;
 }
 .btn:hover {
   background: #dde1e6;
@@ -189,6 +202,8 @@ html:has(.admin) {
 }
 
 .toast {
+  align-items: center;
+  gap: 0.5rem;
   position: fixed;
   inset: 1.25rem auto auto 50%;
   translate: -50% 0;
@@ -203,6 +218,12 @@ html:has(.admin) {
   border-radius: 10px;
   box-shadow: 0 8px 24px rgb(25 31 40 / 0.24);
   animation: toast 0.24s var(--ease-out);
+}
+.toast:popover-open {
+  display: flex;
+}
+.toast svg {
+  flex: none;
 }
 .toast.bad {
   background: #b92532;
@@ -317,14 +338,14 @@ html:has(.admin) {
   color: var(--ink);
   background: var(--panel-2);
 }
-.sidebar nav button.on .ico {
+.sidebar nav button.on svg {
   color: var(--accent);
 }
 .sidebar .logout {
   margin-top: auto;
   background: none;
   color: var(--ink-3);
-  text-align: left;
+  justify-content: flex-start;
 }
 .sidebar .logout:hover {
   color: var(--ink);
@@ -378,7 +399,7 @@ html:has(.admin) {
     justify-content: center;
     padding-inline: 0.75rem;
   }
-  .sidebar nav .ico {
+  .sidebar nav svg {
     display: none;
   }
   .sidebar .logout {
@@ -510,9 +531,8 @@ html:has(.admin) {
   gap: 0.375rem;
 }
 .rowactions .btn {
-  min-height: 2rem;
-  padding-inline: 0.75rem;
-  font-size: 0.875rem;
+  width: 2.25rem;
+  min-height: 2.25rem;
   border-radius: 8px;
 }
 

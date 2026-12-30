@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { ChevronDown } from './icons'
+import { ChevronDown } from 'lucide-react'
 
 /**
  * 커스텀 드롭다운. 네이티브 select는 목록 부분을 꾸밀 수 없어 직접 만듭니다.
@@ -104,7 +104,7 @@ export default function Select({ value, options, onChange, ariaLabel }) {
         onKeyDown={onKeyDown}
       >
         <span className="sellabel">{current?.label}</span>
-        <ChevronDown />
+        <ChevronDown className="chevron" size={14} strokeWidth={2.5} />
       </button>
 
       {open && (

@@ -1,10 +1,11 @@
+import { ArrowLeft } from 'lucide-react'
 import clsx from 'clsx'
 import { useRef } from 'react'
 import { useRankFlip } from '../hooks/useRankFlip'
 import { MOVE, MOVE_LABEL, TOP_RANK } from '../config/constants'
 import { f1, f2 } from '../lib/format'
 import TierBadge from './TierBadge'
-import { ArrowLeft, Avatar, MoveMark, TrophyIcon } from './ui'
+import { Avatar, MoveMark, TrophyIcon } from './ui'
 
 /** 표 머리. 열을 늘릴 때 thead를 손대지 않도록 목록으로 둡니다. */
 const COLUMNS = [
@@ -26,7 +27,7 @@ function TierCell({ p }) {
         <span className="tierpos">#{p.tierPos}</span>
       ) : (
         <span className={clsx('tierfrom', p.move)}>
-          <ArrowLeft />
+          <ArrowLeft className="arrow-ico" size={12} strokeWidth={2.5} />
           {p.tier + 1}티어
         </span>
       )}

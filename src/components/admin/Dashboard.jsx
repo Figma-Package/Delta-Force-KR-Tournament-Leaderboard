@@ -1,3 +1,4 @@
+import { ArrowRight } from 'lucide-react'
 import { f1, f2, killDeath } from '../../lib/format'
 import { findIssues } from '../../lib/league'
 import { TrophyIcon } from '../ui'
@@ -29,7 +30,7 @@ export default function Dashboard({ season, registered, standings, onOpen, onFix
             </ul>
           </div>
           <button type="button" className="btn" onClick={onFix}>
-            대회로 이동
+            대회로 이동 <ArrowRight />
           </button>
         </section>
       )}

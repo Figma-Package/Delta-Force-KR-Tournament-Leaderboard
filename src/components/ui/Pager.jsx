@@ -1,5 +1,5 @@
 import { PAGE_SIZE } from '../../hooks/usePaging'
-import { ChevronDown } from './icons'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 
 const SHOWN = 5
 
@@ -16,12 +16,11 @@ export default function Pager({ page, pages, total, setPage }) {
       </p>
       <button
         type="button"
-        className="pageprev"
         aria-label="이전 쪽"
         disabled={page === 0}
         onClick={() => setPage(page - 1)}
       >
-        <ChevronDown size={16} />
+        <ChevronLeft size={16} />
       </button>
       {numbers.map((n) => (
         <button
@@ -37,12 +36,11 @@ export default function Pager({ page, pages, total, setPage }) {
       ))}
       <button
         type="button"
-        className="pagenext"
         aria-label="다음 쪽"
         disabled={page === pages - 1}
         onClick={() => setPage(page + 1)}
       >
-        <ChevronDown size={16} />
+        <ChevronRight size={16} />
       </button>
     </nav>
   )
