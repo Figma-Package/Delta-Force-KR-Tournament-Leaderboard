@@ -2,15 +2,15 @@ import { f1, f2, killDeath } from '../../lib/format'
 import { findIssues } from '../../lib/league'
 import { TrophyIcon } from '../ui'
 
-const RECENT = 5
-const TOP = 5
+const RECENT = 10
+const TOP = 10
 
-export default function Dashboard({ season, standings, onOpen, onFix }) {
+export default function Dashboard({ season, registered, standings, onOpen, onFix }) {
   const { players, totals } = standings
   const issues = findIssues(season)
   const recent = season.records.slice(-RECENT).reverse()
   const stats = [
-    ['선수', players.length],
+    ['등록 선수', registered],
     ['이번 대회 참가', season.records.length],
     ['누적 킬', totals.kills],
     ['리그 K/D', f2(totals.leagueKd)],
@@ -35,7 +35,7 @@ export default function Dashboard({ season, standings, onOpen, onFix }) {
       )}
       <section className="winnercard">
         <h2>
-          <TrophyIcon size={20} /> 우승 분대
+          <TrophyIcon size={16} /> 우승 분대
         </h2>
         {season.winner.length > 0 ? (
           <ul>

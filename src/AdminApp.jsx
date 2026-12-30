@@ -2,22 +2,22 @@ import { useMemo, useState } from 'react'
 import Dashboard from './components/admin/Dashboard'
 import History from './components/admin/History'
 import Login from './components/admin/Login'
-import Notices from './components/admin/Notices'
 import PlayerDetail from './components/admin/PlayerDetail'
 import PlayerForm from './components/admin/PlayerForm'
 import Players from './components/admin/Players'
 import Tournaments from './components/admin/Tournaments'
-import { Dialog, Logo, MenuIcon, Select } from './components/ui'
+import { Dialog, Feedback, Logo, MenuIcon, Select } from './components/ui'
+import { useFeedback } from './hooks/useFeedback'
 import { useSeasonStandings } from './hooks/useSeasonStandings'
-import { fetchLeague } from './lib/api'
+import { fetchLeague, removePlayer } from './lib/api'
 import { toSeasonOptions } from './lib/filters'
+import { DISCARD } from './lib/messages'
 import { buildLeague, toTournaments } from './lib/league'
 
 const PAGES = [
   { id: 'dashboard', label: '대시보드' },
   { id: 'players', label: '선수목록' },
   { id: 'tournaments', label: '대회' },
-  { id: 'notices', label: '소식' },
   { id: 'history', label: '변경 기록' },
 ]
 
@@ -27,25 +27,27 @@ export default function AdminApp() {
 
   if (!session) return <Login onLogin={(auth, rows) => setSession({ auth, rows })} />
   return (
-    <Workspace
-      auth={session.auth}
-      rows={session.rows}
-      onLogout={() => setSession(null)}
-      run={async (action) => {
-        try {
-          await action(session.auth)
-        } catch (e) {
-          return e.message
-        }
-        try {
-          const rows = await fetchLeague()
-          setSession((prev) => prev && { ...prev, rows })
-          return null
-        } catch {
-          return '저장했지만 새 순위를 불러오지 못했습니다. 새로고침해 주세요.'
-        }
-      }}
-    />
+    <Feedback>
+      <Workspace
+        auth={session.auth}
+        rows={session.rows}
+        onLogout={() => setSession(null)}
+        run={async (action) => {
+          try {
+            await action(session.auth)
+          } catch (e) {
+            return e.message
+          }
+          try {
+            const rows = await fetchLeague()
+            setSession((prev) => prev && { ...prev, rows })
+            return null
+          } catch {
+            return '저장했지만 새 순위를 불러오지 못했습니다. 새로고침해 주세요.'
+          }
+        }}
+      />
+    </Feedback>
   )
 }
 
@@ -57,20 +59,43 @@ function Workspace({ auth, rows, run, onLogout }) {
   const [openName, setOpenName] = useState(null)
   const [adding, setAdding] = useState(false)
   const [dirty, setDirty] = useState(false)
+  const { ask, notify } = useFeedback()
 
-  // 상세는 고른 대회와 무관하게 최신 대회까지 누적한 값을 보여줍니다.
-  const player = latest.standings.players.find((p) => p.name === openName)
+  // 등록한 선수 모두. 참가한 적이 있으면 마지막으로 나온 대회까지의 누적 성적이 붙습니다.
+  const everyone = useMemo(() => {
+    const seen = new Map(latest.roster.map((p) => [p.name, p]))
+    return rows.roster
+      .map(({ name }) => seen.get(name) ?? { name, team: '', played: 0 })
+      .sort((a, b) => (b.score ?? -1) - (a.score ?? -1) || a.name.localeCompare(b.name))
+  }, [rows, latest])
+  const player = everyone.find((p) => p.name === openName)
 
   /** 입력하던 대회 결과가 있으면 버릴지 먼저 묻습니다. */
-  function leave(go) {
-    if (!dirty || window.confirm('입력한 내용을 버리고 나갈까요?')) go()
+  async function leave(go) {
+    if (!dirty || (await ask(DISCARD))) go()
   }
 
-  /** 저장해서 새 회차가 열리면 화면도 최신 대회로 따라갑니다. */
-  async function runAndFollow(action) {
+  /** 결과를 팝업으로 알리고, 저장해서 새 회차가 열리면 화면도 최신 대회로 따라갑니다. */
+  async function runAndFollow(action, done) {
     const problem = await run(action)
+    notify(problem ?? done, problem !== null)
     if (!problem) setSeasonId(null)
     return problem
+  }
+
+  async function dropPlayer(name) {
+    const sure = await ask({
+      title: `${name} 선수를 삭제할까요?`,
+      body: '이 선수의 모든 대회 결과도 함께 삭제됩니다.',
+      action: '삭제',
+      danger: true,
+    })
+    if (!sure) return
+    const problem = await runAndFollow(
+      (token) => removePlayer(token, name),
+      `${name} 선수를 삭제했습니다.`
+    )
+    if (!problem) setOpenName(null)
   }
 
   return (
@@ -104,7 +129,7 @@ function Workspace({ auth, rows, run, onLogout }) {
       <main className="adminmain">
         <header className="adminhead">
           <h1>{PAGES.find((item) => item.id === page).label}</h1>
-          {(page === 'dashboard' || page === 'players') && (
+          {page === 'dashboard' && (
             <>
               <Select
                 ariaLabel="대회 선택"
@@ -112,11 +137,9 @@ function Workspace({ auth, rows, run, onLogout }) {
                 options={toSeasonOptions(seasons)}
                 onChange={setSeasonId}
               />
-              {page === 'dashboard' && (
-                <button type="button" className="btn primary" onClick={() => setAdding(true)}>
-                  선수 등록
-                </button>
-              )}
+              <button type="button" className="btn primary" onClick={() => setAdding(true)}>
+                선수 등록
+              </button>
             </>
           )}
         </header>
@@ -124,6 +147,7 @@ function Workspace({ auth, rows, run, onLogout }) {
         {page === 'dashboard' && (
           <Dashboard
             season={season}
+            registered={everyone.length}
             standings={standings}
             onOpen={setOpenName}
             onFix={() => setPage('tournaments')}
@@ -131,22 +155,32 @@ function Workspace({ auth, rows, run, onLogout }) {
         )}
         {page === 'players' && (
           <Players
-            season={season}
-            players={standings.players}
+            seasons={seasons}
+            everyone={everyone}
             onOpen={setOpenName}
             onAdd={() => setAdding(true)}
+            onDrop={dropPlayer}
           />
         )}
         {page === 'tournaments' && (
-          <Tournaments rows={rows} seasons={seasons} run={runAndFollow} setDirty={setDirty} />
+          <Tournaments
+            everyone={everyone}
+            rows={rows}
+            seasons={seasons}
+            run={runAndFollow}
+            setDirty={setDirty}
+          />
         )}
-        {page === 'notices' && <Notices notices={rows.notices} run={run} setDirty={setDirty} />}
         {page === 'history' && <History auth={auth} rows={rows} run={runAndFollow} />}
       </main>
 
       {adding && (
-        <Dialog side title="선수 등록" onClose={() => setAdding(false)}>
-          <PlayerForm seasons={seasons} run={runAndFollow} onSaved={() => setAdding(false)} />
+        <Dialog title="선수 등록" onClose={() => setAdding(false)}>
+          <PlayerForm
+            run={runAndFollow}
+            onSaved={() => setAdding(false)}
+            onCancel={() => setAdding(false)}
+          />
         </Dialog>
       )}
       {player && (
@@ -156,6 +190,7 @@ function Workspace({ auth, rows, run, onLogout }) {
           seasons={seasons}
           run={runAndFollow}
           onRename={setOpenName}
+          onDrop={dropPlayer}
           onClose={() => setOpenName(null)}
         />
       )}

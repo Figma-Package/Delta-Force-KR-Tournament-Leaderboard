@@ -5,7 +5,7 @@ const { CORS, json } = api
 /**
  * 전적 저장소. 읽기는 누구나, 쓰기는 관리자만 합니다.
  *
- *   GET    /league          선수, 대회 결과, 대회 정보, 소식 전부
+ *   GET    /league          선수, 대회 결과, 대회 정보 전부
  *   GET    /login           관리자 확인만
  *   POST   /players         선수 등록 {name, tier, results: [{n, team, teamRank, kills, deaths}]}
  *   PUT    /players         같은 모양으로 그 선수의 결과 전체를 바꿈. 이름을 바꿀 때는 from에 옛 이름
@@ -13,8 +13,6 @@ const { CORS, json } = api
  *   PUT    /rounds          대회 하나의 결과를 통째로 바꿈 {n, teams: [{name, rank, players}]}
  *   PUT    /tournaments     대회 정보 {n, label, heldOn, promote, video}
  *   DELETE /tournaments/:n  마지막 대회와 그 결과를 지움
- *   POST   /notices         소식 {title, body}, PUT은 {id, title, body}
- *   DELETE /notices/:id
  *   GET    /logs            최근 변경 기록
  *   POST   /restore         {id} 그 변경 직전으로 전체를 되돌림
  *
@@ -71,17 +69,14 @@ async function rejectUnlessAdmin(request, env) {
 
 const WRITE = {
   'POST /players': api.addPlayer,
-  'PUT /players': api.updatePlayer,
+  'PUT /players': api.renamePlayer,
   'PUT /rounds': api.saveRound,
   'PUT /tournaments': api.saveTournament,
-  'POST /notices': api.addNotice,
-  'PUT /notices': api.updateNotice,
   'POST /restore': api.restore,
 }
 const REMOVE = {
   players: api.removePlayer,
   tournaments: api.removeTournament,
-  notices: api.removeNotice,
 }
 
 async function handle(request, env) {
@@ -101,7 +96,7 @@ async function handle(request, env) {
   const write = WRITE[`${method} ${pathname}`]
   if (write) return write(await request.json().catch(() => null), env)
 
-  const [, kind, id] = pathname.match(/^\/(players|tournaments|notices)\/(.+)$/) ?? []
+  const [, kind, id] = pathname.match(/^\/(players|tournaments)\/(.+)$/) ?? []
   if (method === 'DELETE' && kind) return REMOVE[kind](decodeURIComponent(id), env)
   return json({ error: '없는 주소입니다.' }, 404)
 }

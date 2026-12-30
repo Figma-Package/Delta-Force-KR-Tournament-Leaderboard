@@ -1,0 +1,44 @@
+/* 표 아래 쪽 번호. 관리자 표들이 함께 씁니다. */
+
+.pager {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.5rem 1rem;
+  border-top: 1px solid var(--line);
+}
+.pager p {
+  margin-right: auto;
+  font-size: 0.875rem;
+  color: var(--ink-3);
+}
+.pager button {
+  display: grid;
+  place-items: center;
+  min-width: 2.25rem;
+  height: 2.25rem;
+  font: 600 0.875rem/1 var(--sans);
+  color: var(--ink-2);
+  background: none;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color var(--speed) ease;
+}
+.pager button:hover:not(:disabled) {
+  background: var(--panel-2);
+}
+.pager button[aria-current] {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 13%, transparent);
+}
+.pager button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.pager .pageprev .ico {
+  transform: rotate(90deg);
+}
+.pager .pagenext .ico {
+  transform: rotate(-90deg);
+}

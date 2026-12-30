@@ -99,21 +99,18 @@ export function SearchIcon({ size = 15 }) {
   )
 }
 
-export function TrophyIcon({ size = 15 }) {
+/** 우승 표식. 아바타 이미지의 만델브릭 문양을 따라 그렸습니다. */
+export function TrophyIcon({ size = 12 }) {
   return (
     <svg
-      className="ico trophy-ico"
+      className="ico"
       width={size}
       height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
+      viewBox="84 82 730 634"
+      fill="currentColor"
       aria-hidden="true"
     >
-      <path d="M7 4h10v6a5 5 0 0 1-10 0zM7 6H3.5a3.5 3.5 0 0 0 4 4M17 6h3.5a3.5 3.5 0 0 1-4 4M12 15v5M8 20h8" />
+      <path d="M84 716 450 82v194L252 619h393L508 380l-45 76h77L370 600l59-104h-75l166-289 294 509z" />
     </svg>
   )
 }
@@ -143,7 +140,6 @@ const MENUS = {
     'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M2.5 20a6.5 6.5 0 0 1 13 0M16 4.3a3.5 3.5 0 0 1 0 6.4M18 14.2a6.5 6.5 0 0 1 3.5 5.8',
   tournaments:
     'M7 4h10v6a5 5 0 0 1-10 0zM7 6H3.5a3.5 3.5 0 0 0 4 4M17 6h3.5a3.5 3.5 0 0 1-4 4M12 15v5M8 20h8',
-  notices: 'M5 4h14v16H5zM9 8.5h6M9 12h6M9 15.5h3',
   history: 'M4 12a8 8 0 1 0 2.5-5.8L4 8.5M4 4v4.5h4.5M12 8v4.5l3 1.8',
 }
 export function MenuIcon({ name, size = 20 }) {

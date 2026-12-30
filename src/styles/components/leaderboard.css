@@ -227,31 +227,13 @@ td.ratio {
 
 /* ---------- 공개 랭킹보드 ---------- */
 
-/* 금색 머리줄과 번갈아 비치는 행. 관리자 표는 기본 모양을 씁니다. */
 body:not(.admin) .board {
-  background: none;
-}
-body:not(.admin) thead {
-  background: var(--gilt);
+  background: var(--panel);
 }
 body:not(.admin) thead th {
   padding-block: 0.875rem;
   font-size: 0.875rem;
-  font-weight: 700;
-  color: var(--on-gilt);
-  background: none;
-}
-body:not(.admin) tbody td {
-  border: 0;
-}
-body:not(.admin) tbody tr {
-  background: rgb(236 238 233 / 0.96);
-}
-body:not(.admin) tbody tr:nth-child(even) {
-  background: rgb(205 214 211 / 0.92);
-}
-body:not(.admin) .empty {
-  background: rgb(236 238 233 / 0.96);
+  font-weight: 600;
 }
 .ranking tbody td {
   height: 3.75rem;
@@ -278,13 +260,10 @@ body:not(.admin) .empty {
   height: 38px;
 }
 .ranking tr[data-rank='1'] td {
-  background: rgb(233 201 107 / 0.55);
+  background: rgb(236 206 116 / 0.12);
 }
 .ranking tr[data-rank='1'] td.rank {
   font-size: 2.25rem;
-}
-body:not(.admin) tbody tr:hover td {
-  background: #fff6d8;
 }
 .ranking tbody tr:hover .pname {
   color: var(--accent);
@@ -313,8 +292,8 @@ body:not(.admin) tbody tr:hover td {
   width: 7rem;
   height: 3px;
   margin-top: 0.375rem;
-  background: linear-gradient(#a67c22, #a67c22) no-repeat 0 / calc(var(--fill) * 100%) 100%
-    rgb(20 38 43 / 0.16);
+  background: linear-gradient(var(--gold), var(--gold)) no-repeat 0 / calc(var(--fill) * 100%) 100%
+    var(--line);
 }
 .ranking td.score {
   line-height: 1;

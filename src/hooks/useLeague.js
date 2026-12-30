@@ -22,7 +22,7 @@ function readSnapshot() {
   }
 }
 
-const EMPTY = { tournaments: null, upcoming: [], notices: [], error: null }
+const EMPTY = { tournaments: null, upcoming: [], error: null }
 
 /** 공개 화면의 데이터. 탭으로 돌아올 때마다 새로 읽어 순위를 최신으로 맞춥니다. */
 export function useLeague() {
@@ -38,7 +38,6 @@ export function useLeague() {
           setRemote({
             tournaments: toTournaments(rows),
             upcoming: upcomingOf(rows),
-            notices: rows.notices ?? [],
             error: null,
           }),
         () =>
@@ -65,7 +64,6 @@ export function useLeague() {
   return {
     seasons,
     upcoming: remote.upcoming,
-    notices: remote.notices,
     error: snapshot.error ?? remote.error,
     isSnapshot: snapshot.data !== null,
     loading: snapshot.data === null && remote.tournaments === null,

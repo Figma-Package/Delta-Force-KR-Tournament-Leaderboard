@@ -1,4 +1,4 @@
--- tier는 첫 참가 때의 티어(0 = 1티어)입니다. 그 뒤의 티어는 대회 결과로 계산합니다.
+-- tier는 첫 참가 때의 티어(0 = 1티어)입니다. 아직 참가하지 않은 선수의 값은 의미가 없습니다. 그 뒤의 티어는 대회 결과로 계산합니다.
 CREATE TABLE IF NOT EXISTS roster (
   name TEXT PRIMARY KEY,
   tier INTEGER NOT NULL
@@ -22,12 +22,6 @@ CREATE TABLE IF NOT EXISTS tournaments (
   held_on TEXT,
   promote INTEGER NOT NULL,
   video TEXT
-);
-CREATE TABLE IF NOT EXISTS notices (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  title TEXT NOT NULL,
-  body TEXT NOT NULL,
-  created_at INTEGER NOT NULL
 );
 -- before는 그 변경 직전의 전체 데이터(JSON)입니다. 되돌리기가 씁니다.
 CREATE TABLE IF NOT EXISTS logs (

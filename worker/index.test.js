@@ -38,20 +38,22 @@ const call = (method, path, { user, body } = {}) =>
 const league = async () => (await call('GET', '/league')).json()
 const AUTH = { user: 'boss:secret!' }
 const result = (over) => ({ n: 1, team: 'C팀', teamRank: 6, kills: 9, deaths: 1, ...over })
-const ENTRY = { name: '창근', tier: 2, results: [result()] }
-const add = (body) => call('POST', '/players', { ...AUTH, body })
-const update = (body) => call('PUT', '/players', { ...AUTH, body })
+const add = (name) => call('POST', '/players', { ...AUTH, body: { name } })
+const rename = (from, name) => call('PUT', '/players', { ...AUTH, body: { from, name } })
+const member = (name, over) => ({ name, tier: 2, kills: 9, deaths: 1, ...over })
+const saveRound = (n, teams) => call('PUT', '/rounds', { ...AUTH, body: { n, teams } })
+/** 선수를 등록하고 1회 대회 C팀 6등으로 넣습니다. */
+async function play(...names) {
+  for (const name of names) await add(name)
+  return saveRound(1, [{ name: 'C팀', rank: 6, players: names.map((name) => member(name)) }])
+}
 
 describe('전적 서버', () => {
   it('등록한 선수를 누구나 읽고, 관리자가 지울 수 있습니다', async () => {
-    expect((await add(ENTRY)).status).toBe(200)
-    expect(await league()).toEqual({
-      roster: [{ name: '창근', tier: 2 }],
-      results: [{ name: '창근', ...result() }],
-      tournaments: [],
-      notices: [],
-    })
-    await add({ ...ENTRY, name: '남는선수' })
+    expect((await add('창근')).status).toBe(200)
+    expect(await league()).toMatchObject({ roster: [{ name: '창근' }], results: [] })
+    expect((await play('창근', '남는선수')).status).toBe(200)
+    expect((await league()).results[0]).toEqual({ name: '창근', ...result() })
     await call('DELETE', `/players/${encodeURIComponent('창근')}`, AUTH)
     const after = await league()
     expect([after.roster.length, after.results.length]).toEqual([1, 1])
@@ -59,8 +61,8 @@ describe('전적 서버', () => {
   })
 
   it('로그인 없이는 쓰거나 지울 수 없습니다', async () => {
-    expect((await call('POST', '/players', { body: ENTRY })).status).toBe(401)
-    expect((await call('PUT', '/players', { body: ENTRY })).status).toBe(401)
+    expect((await call('POST', '/players', { body: { name: '가' } })).status).toBe(401)
+    expect((await call('PUT', '/players', { body: { name: '가' } })).status).toBe(401)
     expect((await call('DELETE', '/players/a', { user: 'boss:nope' })).status).toBe(401)
     expect((await league()).results).toEqual([])
   })
@@ -80,67 +82,37 @@ describe('전적 서버', () => {
     expect((await call('GET', '/login', { user: ':' })).status).toBe(503)
   })
 
-  it('틀린 입력은 받지 않습니다', async () => {
-    for (const kills of [-1, 1.5, '3', 1000, null])
-      expect((await add({ ...ENTRY, results: [result({ kills })] })).status).toBe(400)
+  it('이름이 비었거나 이미 있으면 등록하지 않고, 기록도 그대로 둡니다', async () => {
+    await play('창근')
+    for (const name of ['', ' 가', 3, 'ㄱ'.repeat(51)]) expect((await add(name)).status).toBe(400)
     expect((await call('POST', '/players', AUTH)).status).toBe(400)
-  })
-
-  it('이미 있는 선수를 다시 등록해도 기록을 덮어쓰지 않습니다', async () => {
-    await add(ENTRY)
-    expect((await add({ ...ENTRY, results: [result({ kills: 0 })] })).status).toBe(409)
-    expect((await league()).results[0].kills).toBe(9)
-    expect((await update({ ...ENTRY, name: '없는선수' })).status).toBe(404)
-  })
-
-  it('여러 대회를 한 번에 저장하고, 수정하면 전체가 바뀝니다', async () => {
-    await add(ENTRY)
-    expect((await update({ ...ENTRY, results: [result(), result({ n: 2 })] })).status).toBe(200)
-    expect((await league()).results.map((r) => r.n)).toEqual([1, 2])
-    await update({ ...ENTRY, results: [result({ n: 2, kills: 3 })] })
-    expect((await league()).results).toEqual([{ name: '창근', ...result({ n: 2, kills: 3 }) }])
-  })
-
-  it('회차를 건너뛸 수 없습니다', async () => {
-    expect((await add({ ...ENTRY, results: [result({ n: 2 })] })).status).toBe(409)
-  })
-
-  it('한 대회에서 팀과 등수는 하나씩만 짝지어집니다', async () => {
-    await add(ENTRY)
-    const other = (over) => ({ ...ENTRY, name: '다른선수', results: [result(over)] })
-    expect((await add(other({ teamRank: 2 }))).status).toBe(409)
-    expect((await add(other({ team: 'D팀' }))).status).toBe(409)
-    expect((await add(other())).status).toBe(200)
-  })
-
-  it('소속 선수의 팀 등수를 고치면 팀원 모두 바뀝니다', async () => {
-    await add(ENTRY)
-    await add({ ...ENTRY, name: '팀원' })
-    expect((await update({ ...ENTRY, results: [result({ teamRank: 1 })] })).status).toBe(200)
-    expect((await league()).results.map((r) => r.teamRank)).toEqual([1, 1])
+    expect((await add('창근')).status).toBe(409)
+    expect((await league()).results).toHaveLength(1)
   })
 
   it('이름을 바꾸면 기록이 새 이름으로 옮겨 갑니다', async () => {
-    await add(ENTRY)
-    await add({ ...ENTRY, name: '팀원' })
-    expect((await update({ ...ENTRY, name: '팀원', from: '창근' })).status).toBe(409)
-    expect((await update({ ...ENTRY, name: '새이름', from: '없는선수' })).status).toBe(404)
-    expect((await update({ ...ENTRY, name: '새이름', from: '창근' })).status).toBe(200)
+    await play('창근', '팀원')
+    expect((await rename('창근', '팀원')).status).toBe(409)
+    expect((await rename('없는선수', '새이름')).status).toBe(404)
+    expect((await rename('창근', '새이름')).status).toBe(200)
     const { roster, results } = await league()
+    expect(roster).toContainEqual({ name: '새이름', tier: 2 })
     expect(roster.map((p) => p.name).sort()).toEqual(['새이름', '팀원'])
     expect(results.map((r) => r.name).sort()).toEqual(['새이름', '팀원'])
   })
 
-  const member = (name, over) => ({ name, tier: 0, kills: 5, deaths: 2, ...over })
-  const saveRound = (n, teams) => call('PUT', '/rounds', { ...AUTH, body: { n, teams } })
+  it('등록하지 않은 선수는 대회 결과에 넣을 수 없습니다', async () => {
+    const res = await saveRound(1, [{ name: '갑', rank: 1, players: [member('유령')] }])
+    expect([res.status, (await res.json()).error]).toEqual([409, expect.stringMatching('유령')])
+    expect((await league()).roster).toEqual([])
+  })
 
   it('대회 결과를 통째로 저장하면 그 대회만 바뀝니다', async () => {
-    await add(ENTRY)
-    await add({ ...ENTRY, name: '빠질선수' })
+    await play('창근', '빠질선수')
+    await add('신입')
     const team = (over) => ({ name: 'C팀', rank: 1, players: [member('창근')], ...over })
-    expect((await saveRound(2, [team({ players: [member('창근'), member('신입')] })])).status).toBe(
-      200
-    )
+    const both = [member('창근', { tier: 0 }), member('신입', { tier: 0 })]
+    expect((await saveRound(2, [team({ players: both })])).status).toBe(200)
     // 창근은 1회에 이미 나왔으므로 첫 참가 티어를 지킵니다.
     expect((await league()).roster).toContainEqual({ name: '창근', tier: 2 })
     expect((await league()).roster).toContainEqual({ name: '신입', tier: 0 })
@@ -148,14 +120,16 @@ describe('전적 서버', () => {
     await saveRound(1, [team({ players: [member('창근', { tier: 1, kills: 7 })] })])
     const { roster, results } = await league()
     expect(roster).toContainEqual({ name: '창근', tier: 1 })
-    expect(roster.some((p) => p.name === '빠질선수')).toBe(false)
+    expect(roster.some((p) => p.name === '빠질선수')).toBe(true)
     expect(results.filter((r) => r.n === 1)).toEqual([
-      { n: 1, name: '창근', team: 'C팀', teamRank: 1, kills: 7, deaths: 2 },
+      { n: 1, name: '창근', team: 'C팀', teamRank: 1, kills: 7, deaths: 1 },
     ])
     expect(results.filter((r) => r.n === 2)).toHaveLength(2)
   })
 
   it('앞뒤가 맞지 않는 대회 결과는 받지 않습니다', async () => {
+    await add('가')
+    await add('나')
     const a = { name: '갑', rank: 1, players: [member('가')] }
     const b = { name: '을', rank: 2, players: [member('나')] }
     for (const teams of [
@@ -177,13 +151,13 @@ describe('전적 서버', () => {
   it('대회를 결과보다 먼저 등록하고, 마지막 대회부터 지웁니다', async () => {
     expect((await saveCup({ n: 2 })).status).toBe(409)
     expect((await saveCup()).status).toBe(200)
-    await saveRound(1, [{ name: '갑', rank: 1, players: [member('가')] }])
+    await play('가')
     await saveCup({ n: 2, label: '봄컵' })
     expect((await call('DELETE', '/tournaments/1', AUTH)).status).toBe(409)
     await call('DELETE', '/tournaments/2', AUTH)
     expect((await league()).tournaments).toEqual([CUP])
     await call('DELETE', '/tournaments/1', AUTH)
-    expect(await league()).toEqual({ roster: [], results: [], tournaments: [], notices: [] })
+    expect(await league()).toMatchObject({ roster: [{ name: '가' }], results: [], tournaments: [] })
   })
 
   it('대회 정보의 날짜와 링크를 확인합니다', async () => {
@@ -197,29 +171,9 @@ describe('전적 서버', () => {
       expect((await saveCup(over)).status).toBe(400)
   })
 
-  it('소식을 올리고 고치고 지웁니다', async () => {
-    const notice = { title: '2회 대회 안내', body: '1월 10일에 합니다.' }
-    expect(
-      (await call('POST', '/notices', { ...AUTH, body: { ...notice, title: ' ' } })).status
-    ).toBe(400)
-    expect(
-      (await call('POST', '/notices', { ...AUTH, body: { ...notice, body: '<p>&nbsp;<br></p>' } }))
-        .status
-    ).toBe(400)
-    await call('POST', '/notices', { ...AUTH, body: notice })
-    const [saved] = (await league()).notices
-    expect(saved).toMatchObject(notice)
-    await call('PUT', '/notices', { ...AUTH, body: { ...notice, id: saved.id, body: '연기' } })
-    expect((await league()).notices).toEqual([{ ...saved, body: '연기' }])
-    await call('DELETE', `/notices/${saved.id}`, AUTH)
-    expect((await league()).notices).toEqual([])
-    expect((await call('DELETE', `/notices/${saved.id}`, AUTH)).status).toBe(404)
-  })
-
   it('변경 직전으로 되돌리고, 되돌린 것도 다시 되돌립니다', async () => {
-    await add(ENTRY)
+    await play('창근')
     await saveCup()
-    await call('POST', '/notices', { ...AUTH, body: { title: '안내', body: '내용' } })
     const full = await league()
     await call('DELETE', `/players/${encodeURIComponent('창근')}`, AUTH)
 
@@ -240,7 +194,6 @@ describe('전적 서버', () => {
       ['PUT', '/rounds'],
       ['PUT', '/tournaments'],
       ['DELETE', '/tournaments/1'],
-      ['POST', '/notices'],
       ['GET', '/logs'],
       ['POST', '/restore'],
     ])

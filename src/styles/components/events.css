@@ -1,6 +1,4 @@
-/* 대회, 데이터, 소식 화면 */
-
-/* ---------- 대회 ---------- */
+/* 대회 화면 */
 
 .matches {
   list-style: none;
@@ -8,15 +6,15 @@
   gap: 1.25rem;
 }
 .match {
-  background: var(--panel) url('../../assets/sheen.webp') center / cover;
+  background: var(--panel);
   animation: rise 0.5s var(--ease-out) both;
 }
 .match h3 {
   padding: 0.5rem 1.5rem;
   font-size: 1.0625rem;
   font-weight: 700;
-  color: var(--on-gilt);
-  background: var(--gilt);
+  color: var(--ink);
+  background: var(--head);
   overflow-wrap: anywhere;
 }
 .matchbody {
@@ -57,8 +55,8 @@
   width: 2.75rem;
   height: 2.75rem;
   font: 700 1.375rem/1 var(--display);
-  background: #fff;
-  border: 1px solid #d9bd7c;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
 }
 .teamrank {
   position: absolute;
@@ -68,8 +66,8 @@
   font-size: 0.75rem;
   font-weight: 700;
   line-height: 1;
-  color: #fff;
-  background: #4c6167;
+  color: var(--ink);
+  background: #3a5057;
 }
 .first .teamrank {
   color: var(--on-gilt);
@@ -94,15 +92,14 @@
   min-height: 2.5rem;
   font: 600 0.875rem/1 var(--sans);
   text-decoration: none;
-  color: #f8e6ae;
-  background: #42575c;
+  color: var(--ink);
+  background: var(--head);
   border: 0;
-  border-bottom: 2px solid #c5a25a;
   cursor: pointer;
   transition: background-color var(--speed) ease;
 }
 .matchlinks > *:hover {
-  background: #2c4046;
+  background: var(--line);
 }
 @media (max-width: 760px) {
   .matchbody {
@@ -112,132 +109,5 @@
   .matchlinks {
     grid-auto-flow: column;
     grid-auto-columns: 1fr;
-  }
-}
-
-/* ---------- 데이터 ---------- */
-
-.datahead {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-}
-.datawrap {
-  display: grid;
-  grid-template-columns: 4.5rem minmax(0, 1fr);
-  gap: 0.5rem;
-}
-.datatabs {
-  display: grid;
-  align-content: start;
-  gap: 0.375rem;
-}
-.datatabs button {
-  min-height: 3.25rem;
-  font: 700 1rem/1 var(--sans);
-  color: var(--ink);
-  background: rgb(43 74 83 / 0.9);
-  border: 0;
-  cursor: pointer;
-  transition: background-color var(--speed) ease;
-}
-.datatabs button:hover {
-  background: var(--head);
-}
-.datatabs button[aria-pressed='true'] {
-  color: var(--on-accent);
-  background: var(--accent);
-}
-.databoard :is(th, td):first-child {
-  width: 5.5rem;
-}
-.databoard tbody td {
-  height: 3.5rem;
-  font-size: 1rem;
-  font-weight: 600;
-}
-.databoard td.num {
-  font-family: var(--display);
-  font-size: 1.0625rem;
-}
-.databoard th button {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-  min-height: 1.75rem;
-  font: inherit;
-  color: inherit;
-  background: none;
-  border: 0;
-  cursor: pointer;
-}
-.databoard th .ico {
-  opacity: 0.35;
-}
-.databoard th[aria-sort] .ico {
-  opacity: 1;
-}
-.databoard th[aria-sort='ascending'] .ico {
-  transform: rotate(180deg);
-}
-@media (max-width: 760px) {
-  .datawrap {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .datatabs {
-    grid-template-columns: 1fr 1fr;
-  }
-  .databoard :is(th, td):first-child {
-    width: auto;
-  }
-}
-
-/* ---------- 소식 ---------- */
-
-.news {
-  padding: 0.5rem 2rem;
-  background: linear-gradient(rgb(28 58 66 / 0.96), rgb(48 88 104 / 0.96));
-  animation: rise 0.5s var(--ease-out) both;
-}
-.news details + details {
-  border-top: 1px solid rgb(143 168 168 / 0.4);
-}
-.news summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  min-height: 3.5rem;
-  padding-block: 0.75rem;
-  font-size: 1.0625rem;
-  font-weight: 600;
-  list-style: none;
-  cursor: pointer;
-}
-.news summary::-webkit-details-marker {
-  display: none;
-}
-.news summary:hover,
-.news details[open] summary {
-  color: var(--gold);
-}
-.news summary:focus-visible {
-  outline: 2px solid var(--accent);
-}
-.news time {
-  flex: none;
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: var(--ink-2);
-}
-.news .prose {
-  max-width: 68ch;
-  padding-bottom: 1.5rem;
-}
-@media (max-width: 480px) {
-  .news {
-    padding-inline: 1.25rem;
   }
 }

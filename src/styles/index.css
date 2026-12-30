@@ -1,6 +1,6 @@
 /* ==========================================================================
    델타포스 디시 티어리그 — 스타일 진입점
-   공개 화면은 오로라 바탕에 밝은 표, 관리자 화면은 흰 작업 화면입니다.
+   공개 화면은 어둡게, 관리자 화면은 밝은 작업 화면으로 칠합니다.
 
    순서가 곧 우선순위입니다. 토큰 → 기초 → 레이아웃 → 부품 순으로 읽어 내려갑니다.
    컴포넌트를 추가할 때는 파일을 하나 만들고 여기에 한 줄 더합니다.
@@ -14,7 +14,7 @@
 @import './components/select.css';
 @import './components/avatar.css';
 @import './components/dialog.css';
-@import './components/prose.css';
+@import './components/pager.css';
 
 /* 화면 부품 */
 @import './components/site-header.css';

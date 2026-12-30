@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useFeedback } from '../../hooks/useFeedback'
 import { usePaging } from '../../hooks/usePaging'
 import { fetchLogs, restore } from '../../lib/api'
 import { stamp, toCsv } from '../../lib/format'
@@ -17,6 +18,7 @@ export default function History({ auth, rows, run }) {
   const [logs, setLogs] = useState(null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const { ask, notify } = useFeedback()
   const { visible, pager } = usePaging(logs ?? NONE)
 
   useEffect(() => {
@@ -31,16 +33,28 @@ export default function History({ auth, rows, run }) {
   }, [auth, rows])
 
   async function goBack(log, newer) {
-    const also = newer > 0 ? ` 그 뒤에 저장한 변경 ${newer}건도 함께 취소됩니다.` : ''
-    if (!window.confirm(`"${log.action}" 이전 상태로 되돌릴까요?${also}`)) return
+    const sure = await ask({
+      title: '이 변경 이전으로 되돌릴까요?',
+      body:
+        `"${log.action}" 직전 상태로 돌아갑니다.` +
+        (newer > 0 ? ` 그 뒤에 저장한 변경 ${newer}건도 함께 취소됩니다.` : ''),
+      action: '되돌리기',
+      danger: true,
+    })
+    if (!sure) return
     setBusy(true)
-    setError((await run((token) => restore(token, { id: log.id }))) ?? '')
+    await run((token) => restore(token, { id: log.id }), '이전 상태로 되돌렸습니다.')
     setBusy(false)
+  }
+
+  function save(...file) {
+    download(...file)
+    notify('파일을 내려받았습니다.')
   }
 
   const today = () => new Date().toLocaleDateString('sv') // YYYY-MM-DD
   const exportCsv = () =>
-    download(
+    save(
       `대회결과-${today()}.csv`,
       toCsv([
         ['회차', '선수', '팀', '팀 등수', '킬', '데스'],
@@ -55,7 +69,7 @@ export default function History({ auth, rows, run }) {
         <div>
           <h2>내려받기</h2>
           <p className="sub">
-            엑셀 파일에는 대회 결과가, 전체 백업에는 대회 정보와 소식까지 들어 있습니다.
+            엑셀 파일에는 대회 결과가, 전체 백업에는 대회 정보까지 들어 있습니다.
           </p>
         </div>
         <div className="actions">
@@ -66,11 +80,7 @@ export default function History({ auth, rows, run }) {
             type="button"
             className="btn"
             onClick={() =>
-              download(
-                `전체백업-${today()}.json`,
-                JSON.stringify(rows, null, 2),
-                'application/json'
-              )
+              save(`전체백업-${today()}.json`, JSON.stringify(rows, null, 2), 'application/json')
             }
           >
             전체 백업

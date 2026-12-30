@@ -68,12 +68,16 @@ const isCount = (v) => Number.isInteger(v) && v >= 0 && v <= 999
 const isName = (v) => isStr(v) && v === v.trim() && v.length <= 50
 const repeated = (list) => list.find((v, i) => list.indexOf(v) !== i)
 
+/** 선수 등록과 이름 변경. {name}. 화면과 서버(worker/)가 같은 규칙을 씁니다. */
+export const checkName = (entry) => (isName(entry?.name) ? null : '선수 이름을 입력해 주세요.')
+
 /**
- * 관리자가 등록하는 선수 한 명을 확인합니다. 화면과 서버(worker/)가 같은 규칙을 씁니다.
+ * 선수 한 명의 대회 결과를 확인합니다.
  * entry: {name, tier, results: [{n, team, teamRank, kills, deaths}]}
  */
 export function checkEntry(entry) {
-  if (!isName(entry?.name)) return '선수 이름을 입력해 주세요.'
+  const unnamed = checkName(entry)
+  if (unnamed) return unnamed
   if (!Number.isInteger(entry.tier) || entry.tier < 0 || entry.tier >= TIER_COUNT)
     return '티어를 골라 주세요.'
   if (!Array.isArray(entry.results) || entry.results.length === 0)
@@ -130,18 +134,5 @@ export function checkTournament(t) {
     !(isStr(t.video) && t.video.length <= 500 && /^https:\/\/\S+$/.test(t.video))
   )
     return '다시보기 주소는 https://로 시작해야 합니다.'
-  return null
-}
-
-const MAX_BODY = 20000
-
-/** body는 HTML입니다. 태그만 있고 글자가 없으면 빈 글로 봅니다. */
-export function checkNotice(notice) {
-  if (!isStr(notice?.title?.trim?.()) || notice.title.length > 100)
-    return '제목을 100자 안으로 입력해 주세요.'
-  if (typeof notice.body !== 'string' || !notice.body.replace(/<[^>]*>|&nbsp;/g, '').trim())
-    return '내용을 입력해 주세요.'
-  if (notice.body.length > MAX_BODY)
-    return `내용이 너무 깁니다. 서식을 포함해 ${MAX_BODY}자 안으로 줄여 주세요.`
   return null
 }

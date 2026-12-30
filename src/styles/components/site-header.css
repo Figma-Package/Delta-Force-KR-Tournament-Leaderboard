@@ -8,8 +8,8 @@
   align-items: stretch;
   min-height: 4rem;
   padding-inline: max(1.25rem, (100% - 1160px) / 2 + 1.25rem);
-  background: #f3efe2 url('../../assets/sheen.webp') center / 104% 200%;
-  border-bottom: 2px solid #c5a25a;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
 }
 
 .brand {
@@ -49,18 +49,19 @@
   padding: 0 1rem;
   font: 700 1rem/1 var(--sans);
   white-space: nowrap;
-  color: var(--ink);
+  color: var(--ink-2);
   background: none;
   border: 0;
+  border-block: 2px solid transparent;
   cursor: pointer;
-  transition: background-color var(--speed) ease;
+  transition: color var(--speed) ease;
 }
 .mainnav button:hover {
-  background: rgb(197 162 90 / 0.28);
+  color: var(--ink);
 }
 .mainnav button.on {
-  color: var(--on-gilt);
-  background: var(--gilt);
+  color: var(--gold);
+  border-bottom-color: var(--gold);
 }
 .mainnav button:focus-visible {
   outline-offset: -4px;

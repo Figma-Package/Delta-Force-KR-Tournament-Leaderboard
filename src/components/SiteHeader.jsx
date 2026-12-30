@@ -5,9 +5,7 @@ import { Logo } from './ui'
 const NAV_ITEMS = [
   { view: VIEW.SEARCH, label: '랭킹' },
   { view: VIEW.MATCHES, label: '대회' },
-  { view: VIEW.DATA, label: '데이터' },
   { view: VIEW.MOVES, label: '승격·강등' },
-  { view: VIEW.NEWS, label: '소식' },
 ]
 
 export default function SiteHeader({ view, onViewChange }) {

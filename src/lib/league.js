@@ -1,4 +1,4 @@
-import { MOVE, TIER_COUNT } from '../config/constants'
+import { TIER_COUNT } from '../config/constants'
 import { buildStandings, byScore, KD_WEIGHT, ratio, summarize, TEAM_RANK_WEIGHT } from './scoring'
 
 export const seasonId = (n) => `S${String(n).padStart(2, '0')}`
@@ -25,11 +25,14 @@ export function toTournaments({ roster, results, tournaments = [] }) {
  *
  * - 두 번째 참가부터는 앞 대회의 승격·강등 결과가 곧 그 대회의 티어입니다.
  * - 승격·강등은 그 대회의 성적만으로 정하고, 참가하지 않은 선수의 티어는 그대로 둡니다.
- * - 순위는 누적입니다. 점수 = 누적 K/D × 10 + 참가한 대회의 팀 순위 보너스 평균.
+ * - standings에는 그 대회에 참가한 선수만 있습니다. 빠진 선수는 자신이 나온 대회에서만 보입니다.
+ *   roster에는 그때까지 나온 선수 모두가 마지막으로 참가한 대회의 모습으로 있습니다.
+ * - 순위는 누적 점수로 매깁니다. 점수 = 누적 K/D × 10 + 참가한 대회의 팀 순위 보너스 평균.
  *   보너스를 더하지 않고 평균 내는 이유는, 많이 나온 선수가 저절로 앞서지 않게 하려는 것입니다.
  */
 export function buildLeague(tournaments) {
   const career = new Map()
+  const lastSeen = new Map()
   let previousRanks = new Map()
 
   return tournaments.map((tournament, index) => {
@@ -65,19 +68,17 @@ export function buildLeague(tournaments) {
       })
     }
 
-    const joined = new Map(result.players.map((p) => [p.name, p]))
-    const players = [...career.values()]
-      .map((c) => {
+    const players = result.players
+      .map((now) => {
+        const c = career.get(now.name)
         const kd = ratio(c.kills, c.deaths)
-        const now = joined.get(c.name)
         return {
           ...c,
           kd,
           score: kd * KD_WEIGHT + c.bonus / c.played,
-          joined: Boolean(now),
-          tier: now?.tier ?? c.tier,
+          tier: now.tier,
           nextTier: c.tier,
-          move: now?.move ?? MOVE.HOLD,
+          move: now.move,
         }
       })
       .sort(byScore)
@@ -88,6 +89,7 @@ export function buildLeague(tournaments) {
       p.previousRank = previousRanks.get(p.name) ?? null
       p.tierPos = nextTiers[p.nextTier].push(p)
     })
+    for (const p of players) lastSeen.set(p.name, p)
     previousRanks = new Map(players.map((p) => [p.name, p.rank]))
 
     return {
@@ -95,6 +97,7 @@ export function buildLeague(tournaments) {
       n: index + 1,
       id: seasonId(index + 1),
       winner: tournament.teams.find((t) => t.rank === 1)?.players.map(([name]) => name) ?? [],
+      roster: [...lastSeen.values()],
       standings: {
         players,
         nextTiers,
@@ -106,11 +109,25 @@ export function buildLeague(tournaments) {
   })
 }
 
+/**
+ * 처음 나온 선수의 티어. 그 대회 참가자를 점수순으로 세워 셋으로 나눈 "실력 티어"를 씁니다.
+ * teams는 {name, rank, players: [{name, kills, deaths}]}이고, 이름 → 티어로 돌려줍니다.
+ */
+export function seedTiers(teams) {
+  const { players } = buildStandings({
+    teams: teams.map((team) => ({
+      ...team,
+      players: team.players.map((p) => [p.name, p.kills, p.deaths, 0]),
+    })),
+  })
+  return new Map(players.map((p) => [p.name, p.meritTier]))
+}
+
 /** 선수가 참가한 대회와 그 대회의 성적, 마친 뒤의 통합 순위. */
 export function playerHistory(seasons, name) {
   return seasons.flatMap((season) => {
     const player = season.standings.players.find((p) => p.name === name)
-    if (!player?.joined) return []
+    if (!player) return []
     const team = season.teams.find((t) => t.players.some((p) => p[0] === name))
     const [, kills, deaths] = team.players.find((p) => p[0] === name)
     return [
@@ -134,25 +151,6 @@ export function playerHistory(seasons, name) {
 export function upcomingOf({ results, tournaments = [] }) {
   const played = Math.max(0, ...results.map((r) => r.n))
   return tournaments.filter((t) => t.n > played).sort((a, b) => a.n - b.n)
-}
-
-/** 팀별 성적. 그 대회 하나만 셉니다. */
-export function teamStats(season) {
-  return season.teams
-    .map(({ name, rank, players }) => {
-      const sum = (at) => players.reduce((total, p) => total + p[at], 0)
-      const best = players.reduce((a, b) => (ratio(b[1], b[2]) > ratio(a[1], a[2]) ? b : a))
-      return {
-        name,
-        rank,
-        kills: sum(1),
-        deaths: sum(2),
-        kd: ratio(sum(1), sum(2)),
-        best: best[0],
-        members: players.map((p) => p[0]),
-      }
-    })
-    .sort((a, b) => a.rank - b.rank)
 }
 
 /** 순위나 승격·강등을 틀어지게 하는 빠진 입력을 찾습니다. */

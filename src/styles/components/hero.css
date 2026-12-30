@@ -12,7 +12,9 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: url('../../assets/hero-drop.webp') center top / cover;
+  background:
+    linear-gradient(rgb(8 13 15 / 0.5), rgb(8 13 15 / 0.3)),
+    url('../../assets/hero-drop.webp') center top / cover;
   mask-image: linear-gradient(to top, transparent, #000 32%);
   animation: settle 1.6s var(--ease-out) both;
 }
@@ -49,7 +51,7 @@
   align-items: center;
   gap: 0.125rem 0.75rem;
   padding: 1.25rem;
-  background: var(--panel) url('../../assets/sheen.webp') center / cover;
+  background: var(--panel);
   animation: stand 0.7s var(--ease-out) both;
 }
 @keyframes stand {
@@ -116,7 +118,7 @@
   outline: none;
 }
 .place:has(button:focus-visible) {
-  outline: 3px solid var(--ink);
+  outline: 3px solid currentColor;
   outline-offset: -6px;
 }
 .p1 strong {

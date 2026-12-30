@@ -1,11 +1,9 @@
 import { useState } from 'react'
-import DataBoard from './components/DataBoard'
 import HeroScene from './components/fx/HeroScene'
 import Splash from './components/fx/Splash'
 import Hero from './components/Hero'
 import Leaderboard from './components/Leaderboard'
 import Matches from './components/Matches'
-import News from './components/News'
 import NextSeason from './components/NextSeason'
 import PlayerStats from './components/PlayerStats'
 import SiteHeader from './components/SiteHeader'
@@ -18,7 +16,7 @@ import { useSeasonStandings } from './hooks/useSeasonStandings'
 
 /** 화면 조립만 합니다. 데이터는 훅이, 규칙은 lib이 맡습니다. */
 export default function App() {
-  const { seasons, upcoming, notices, error, isSnapshot, loading } = useLeague()
+  const { seasons, upcoming, error, isSnapshot, loading } = useLeague()
   const [view, setView] = useState(VIEW.SEARCH)
   const [openName, setOpenName] = useState(null)
 
@@ -26,7 +24,7 @@ export default function App() {
   const { filters, setFilter, visible } = usePlayerFilters(standings.players, view)
 
   // 선수 정보는 고른 대회와 무관하게 최신 대회까지 누적한 값을 보여줍니다.
-  const openPlayer = latest.standings.players.find((p) => p.name === openName)
+  const openPlayer = latest.roster.find((p) => p.name === openName)
 
   function changeView(next) {
     setView(next)
@@ -69,19 +67,9 @@ export default function App() {
             upcoming={isSnapshot ? [] : upcoming}
             onShow={(id) => {
               setSeasonId(id)
-              changeView(VIEW.DATA)
+              changeView(VIEW.SEARCH)
             }}
           />
-        ) : view === VIEW.DATA ? (
-          <DataBoard
-            season={season}
-            seasons={seasons}
-            seasonId={seasonId}
-            onSeasonChange={setSeasonId}
-            onOpen={setOpenName}
-          />
-        ) : view === VIEW.NEWS ? (
-          <News notices={notices} />
         ) : (
           <>
             {/* 적용 후 로스터는 승강전 화면에서만 필요합니다. */}

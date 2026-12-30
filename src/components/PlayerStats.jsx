@@ -34,7 +34,7 @@ export default function PlayerStats({ player, seasons }) {
         <ul className="titles">
           {wins.map(({ season }) => (
             <li key={season.id}>
-              <TrophyIcon size={18} /> {season.label ?? season.id} 우승
+              <TrophyIcon size={14} /> {season.label ?? season.id} 우승
             </li>
           ))}
         </ul>

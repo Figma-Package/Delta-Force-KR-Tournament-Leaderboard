@@ -7,7 +7,7 @@
   gap: 0.75rem;
 }
 .tiercard {
-  background: rgb(236 238 233 / 0.96);
+  background: var(--panel);
   overflow: hidden;
   animation: rise 0.5s var(--ease-out) both;
 }
@@ -24,11 +24,8 @@
   padding: 0.625rem 1.25rem;
   font-size: 1.125rem;
   font-weight: 700;
-  color: var(--on-gilt);
-  background: var(--gilt);
-}
-.tiercard h3 .tierdot {
-  background: currentColor;
+  color: var(--ink);
+  background: var(--head);
 }
 .next ul {
   list-style: none;

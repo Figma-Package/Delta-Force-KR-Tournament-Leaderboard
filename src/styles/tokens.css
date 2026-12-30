@@ -1,18 +1,18 @@
 /* 색과 서체의 단일 출처. 값을 바꾸려면 여기만 고칩니다. */
 
 :root {
-  /* 바탕은 오로라가 비치는 짙은 청록, 그 위 표와 카드는 아래의 밝은 종이색입니다. */
-  --bg: #1b333b;
-  --panel: #213e47;
-  --panel-2: #2b4a53;
-  --head: #38595f;
-  --line: #56757a;
-  --line-soft: #35545b;
-  --field-line: #8fa8a8;
+  /* 공개 화면의 어두운 색. 관리자 화면은 admin.css가 밝은 색으로 덮어씁니다. */
+  --bg: #080d0f;
+  --panel: #0e171a;
+  --panel-2: #17242a;
+  --head: #1c2b31;
+  --line: #2b3d44;
+  --line-soft: #1a282d;
+  --field-line: #5f767a;
 
-  --ink: #f6f7f2;
-  --ink-2: #d3dedb;
-  --ink-3: #b2c3c1;
+  --ink: #eef2f0;
+  --ink-2: #b4c2c1;
+  --ink-3: #8fa1a1;
 
   /* 녹색은 고른 것, 금색은 제목과 1위에 씁니다. */
   --accent: #3bd694;
@@ -44,34 +44,4 @@
   --radius-s: 0px;
   --speed: 0.16s;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-}
-
-/* 바탕 위에 놓이는 밝은 면. 관리자 화면은 admin.css의 색을 그대로 씁니다. */
-body:not(.admin) :is(.board, .dialog, .tiercard, .match, .place, .siteheader) {
-  --bg: #f6f3ea;
-  --panel: #eff0eb;
-  --panel-2: #e1e4e0;
-  --head: #d3d9d5;
-  --line: #bcc6c2;
-  --line-soft: #d3d9d5;
-  --field-line: #7c8d8b;
-
-  --ink: #14262b;
-  --ink-2: #3b5055;
-  --ink-3: #50656a;
-
-  --accent: #0a6e4a;
-  --on-accent: #fff;
-  --gold: #7d560c;
-
-  --up: #0a6e4a;
-  --down: #a92f1e;
-  --up-2: #0a6e4a;
-  --down-2: #a92f1e;
-
-  --tier-0: #b98a17;
-  --tier-1: #5f7fae;
-  --tier-2: #a4683f;
-
-  color: var(--ink);
 }

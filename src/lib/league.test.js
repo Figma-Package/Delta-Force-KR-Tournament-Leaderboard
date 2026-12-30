@@ -5,7 +5,7 @@ import {
   buildLeague,
   findIssues,
   playerHistory,
-  teamStats,
+  seedTiers,
   toTournaments,
   upcomingOf,
 } from './league'
@@ -64,17 +64,27 @@ describe('buildLeague', () => {
     expect(p.rank).toBeLessThan(21)
   })
 
-  it('참가하지 않은 선수는 티어가 움직이지 않습니다', () => {
+  it('참가하지 않은 선수는 나온 대회에서만 보이고, 명단에는 그대로 남습니다', () => {
     const before = find(first, '에이전트햄부기')
-    const after = find(second, '에이전트햄부기')
-    expect(after).toMatchObject({ joined: false, move: MOVE.HOLD, tier: before.nextTier })
-    expect(after.score).toBe(before.score)
+    expect(find(second, '에이전트햄부기')).toBeUndefined()
+    expect(second.roster.find((p) => p.name === '에이전트햄부기')).toBe(before)
+    expect(second.standings.players.map((p) => p.rank)).toEqual([1, 2, 3, 4, 5, 6])
+    expect(second.standings.nextTiers.flat()).toHaveLength(6)
+    expect(second.roster).toHaveLength(22)
+  })
+
+  it('한 대회를 쉬어도 티어와 누적 성적이 이어집니다', () => {
+    const third = {
+      ...SECOND,
+      teams: [{ name: '다팀', rank: 1, players: [['에이전트햄부기', 2, 2]] }],
+    }
+    const back = find(buildLeague([FIRST, SECOND, third])[2], '에이전트햄부기')
+    expect(back).toMatchObject({ tier: 0, kills: 12, deaths: 4, played: 2, previousRank: null })
   })
 
   it('처음 나온 선수는 앞선 순위가 없습니다', () => {
     expect(find(first, '새선수')).toBeUndefined()
     expect(find(second, '새선수').previousRank).toBeNull()
-    expect(second.standings.players).toHaveLength(22)
   })
 
   it('이력에는 참가한 대회만, 그 대회의 성적으로 나옵니다', () => {
@@ -146,7 +156,16 @@ describe('toTournaments', () => {
   })
 })
 
-describe('대회 점검과 팀 성적', () => {
+it('처음 나온 선수의 티어는 점수순으로 셋으로 나눕니다', () => {
+  const player = (name, kills) => ({ name, kills, deaths: 1 })
+  const tiers = seedTiers([
+    { name: '갑', rank: 1, players: [player('가', 1), player('나', 9), player('다', 5)] },
+    { name: '을', rank: 2, players: [player('라', 8), player('마', 4), player('바', 0)] },
+  ])
+  expect(Object.fromEntries(tiers)).toEqual({ 나: 0, 라: 0, 다: 1, 마: 1, 가: 2, 바: 2 })
+})
+
+describe('대회 점검', () => {
   it('빠진 입력을 알려 줍니다', () => {
     const [season] = buildLeague([{ ...FIRST, heldOn: '2026-12-01' }])
     expect(findIssues(season)).toEqual([])
@@ -154,16 +173,6 @@ describe('대회 점검과 팀 성적', () => {
     teams[0] = { ...teams[0], players: teams[0].players.slice(0, 2) }
     const issues = findIssues(buildLeague([{ ...FIRST, teams }])[0]).join(' ')
     for (const word of ['2명입니다', '2등 팀', '날짜']) expect(issues).toMatch(word)
-  })
-
-  it('팀의 킬·데스를 더해 등수 순으로 세웁니다', () => {
-    const [season] = buildLeague([SECOND])
-    expect(teamStats(season)[0]).toMatchObject({
-      name: '가팀',
-      kills: 49,
-      deaths: 13,
-      best: '창근',
-    })
   })
 })
 

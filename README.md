@@ -94,27 +94,27 @@ npm run test       # Vitest (점수 계산·URL 인코딩)
 
 주소는 `https://tuki-dev-ops.github.io/Delta-Force-Dcinside/admin/` 입니다. 공개 화면에는 링크가 없습니다.
 
-- **대시보드**: 우승 분대, 리그 요약, 상위 5명, 최근 저장한 결과
+- **대시보드**: 우승 분대, 리그 요약, 상위 10명, 최근 저장한 결과
   빠진 팀·선수·날짜가 있으면 "확인할 것"에 나옵니다.
-- **선수목록**: 검색, 티어 필터, 선수 등록. 선수를 누르면 스탯과 대회 기록이 열리고 이름과 결과를 고치거나 선수를 지웁니다.
+- **선수목록**: 등록한 선수 전체 또는 대회별 참가자, 검색, 티어 필터. 선수를 누르면 참가한 대회의 기록이 열리고 이름을 바꾸거나 지웁니다.
 - **대회**: 다음 대회 일정 등록, 이름·날짜·승격 인원·다시보기 주소, 팀 단위 결과 일괄 입력. 삭제는 마지막 대회만 됩니다.
-- **소식**: 공개 화면의 소식 메뉴에 올릴 글. 서식 편집기로 쓰고, `HTML` 단추로 소스를 직접 고칠 수 있습니다.
-  제목·굵게·목록·인용·링크 같은 글 서식만 남고 스크립트, 이미지, 표, 색은 지워집니다(`lib/richText.js`).
+  취소와 삭제는 모든 입력 화면에 있고, 작업 결과와 확인은 팝업(`ui/Feedback`)으로 알립니다.
 - **변경 기록**: 최근 변경 100건과 되돌리기, 엑셀용 CSV와 전체 백업(JSON) 내려받기
 
-선수·대회·소식·변경 기록 표는 10개씩 나눠 보여줍니다(`hooks/usePaging.js`).
+선수·대회·변경 기록 표는 10개씩 나눠 보여줍니다(`hooks/usePaging.js`).
 
-선수를 등록할 때 이름과 첫 참가 티어, 그리고 대회마다 팀 이름·팀 등수·킬·데스를 입력합니다.
+선수는 이름만 등록합니다. 팀 이름·등수·킬·데스는 대회의 결과 입력에서 등록한 선수를 골라 넣습니다.
 저장하는 즉시 점수·통합 순위·승격·강등이 다시 계산됩니다. 방문자는 새로고침하거나 탭으로 돌아올 때 새 순위를 봅니다.
 
+- 대회를 고르면 그 대회에 나온 선수만 나옵니다. 빠진 선수는 자신이 나온 대회에서만 보이고, 티어와 누적 성적은 다시 나올 때 이어집니다.
+- 대회 결과 입력에서는 티어를 고르지 않습니다. 처음 나온 선수는 그 대회 참가자를 점수순으로 셋으로 나눈 티어를 받습니다.
 - 두 번째 참가부터의 티어는 앞 대회의 승격·강등 결과를 따릅니다.
-- 팀 등수는 팀의 것입니다. 등록된 팀을 고르면 등수가 채워지고, 선수 정보에서 고치면 팀원 모두 바뀝니다.
 - 1등 팀 선수가 우승 분대로 표시됩니다.
 - 세 티어에 선수가 2명씩 등록되기 전에는 아무도 승격·강등하지 않습니다.
 
 ## 서버
 
-선수(`roster`), 대회 결과(`results`), 대회 정보(`tournaments`), 소식(`notices`), 변경 기록(`logs`)은 Cloudflare Worker와 D1([`worker/`](worker/))에 저장됩니다.
+선수(`roster`), 대회 결과(`results`), 대회 정보(`tournaments`), 변경 기록(`logs`)은 Cloudflare Worker와 D1([`worker/`](worker/))에 저장됩니다.
 
 비밀번호는 Worker의 `ADMIN` 시크릿(`아이디:비밀번호`, 아이디는 소문자)에만 있습니다. 15분에 10번 틀리면 그 IP를 잠급니다.
 
@@ -151,7 +151,6 @@ src/
   lib/api.js                전적 서버 호출
   lib/league.js             서버의 선수별 결과 → 대회별 누적 순위
   lib/format.js             표에 찍을 숫자 자릿수
-  lib/richText.js           소식 HTML에서 허용한 태그만 남김
 
   hooks/useLeague.js        최신 전적, 또는 옛 해시 링크의 기록
   hooks/useRankFlip.js      순위가 바뀐 행을 새 자리로 움직임
@@ -160,9 +159,9 @@ src/
   hooks/useUnsaved.js       저장하지 않은 입력을 버리기 전에 물음
   hooks/usePlayerFilters.js    필터 상태 한 덩어리 + 걸러진 목록
 
-  components/ui/            도메인을 모르는 재사용 부품 (Select · Pager · HtmlEditor · RichText · Avatar · Logo · icons)
-  components/               Hero · SiteHeader · TopBar · Leaderboard · Matches · DataBoard · NextSeason · News · TierBadge
-  components/admin/         Login · Dashboard · Players · PlayerDetail · PlayerForm · Tournaments · RoundForm · Notices · History
+  components/ui/            도메인을 모르는 재사용 부품 (Select · Combobox · Feedback · DateSelect · Pager · Avatar · Logo · icons)
+  components/               Hero · SiteHeader · TopBar · Leaderboard · Matches · NextSeason · TierBadge
+  components/admin/         Login · Dashboard · Players · PlayerDetail · PlayerForm · Tournaments · RoundForm · History
   components/fx/            첫 방문 3D 스플래시, 첫 화면 불티 (three)
   styles/                   tokens → base → layout → components/*.css 순으로 읽힘
 artifact/                   claude.ai 아티팩트 게시용 단일 HTML (구버전 디자인, 앱과 별개)
@@ -179,7 +178,7 @@ artifact/                   claude.ai 아티팩트 게시용 단일 HTML (구버
 | 화면 갈래 추가 | `config/constants.js`의 `VIEW` + `SiteHeader`의 `NAV_ITEMS`             |
 | 색·서체 변경   | `styles/tokens.css`                                                     |
 
-공개 화면은 랭킹, 대회, 데이터, 승격·강등, 소식 다섯 메뉴입니다. 구성과 색은 Delta Force Invitational 공식 사이트를 참고했습니다.
+공개 화면은 랭킹, 대회, 승격·강등 세 메뉴입니다. 구성은 Delta Force Invitational 공식 사이트를 참고했습니다.
 
 **티어 칸은 승격·강등이 적용된 결과를 보여줍니다.** 움직인 선수는 `1티어 ←2티어`처럼 원래 티어를 함께 답니다.
 티어 필터도 적용 후 기준입니다.
